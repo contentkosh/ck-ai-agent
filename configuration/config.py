@@ -63,7 +63,6 @@ CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 50))
 # ==========================================================
 
 UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", "uploads")
-MAX_FILE_SIZE = int(os.getenv("MAX_FILE_SIZE", 157286400))
 
 # ==========================================================
 # LOGGING

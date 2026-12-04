@@ -11,7 +11,7 @@ __pycache__/
 venv/
 env/
 ENV/
-.venv_test
+ncm_venv/
 
 # ==========================================================
 # Environment / Secrets
