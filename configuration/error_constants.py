@@ -17,6 +17,7 @@ DOCUMENT_PROCESSING_ERROR_MESSAGE = "Document processing failed."
 DOCUMENT_NOT_FOUND_MESSAGE = "Document not found."
 INVALID_DOCUMENT_MESSAGE = "Invalid document."
 EMPTY_DOCUMENT_MESSAGE = "Document is empty."
+DUPLICATE_DOCUMENT_MESSAGE = "'{}' has already been uploaded for this business and course."
 
 # ==========================================================
 # LLM ERROR MESSAGES

@@ -42,13 +42,18 @@ from dto.file_response_dto import (
 )
 from dto.processed_document_dto import ProcessedDocumentDto
 from exceptions.document_exception import (
+    DuplicateDocumentException,
     EmptyDocumentException,
     NoReadableTextException,
 )
 from exceptions.knowledge_base_exception import KnowledgeBaseException
 from exceptions.qdrant_exception import QdrantConnectionException
 from exceptions.contentkosh_exception import ContentKoshException
-from repositories.kb_repository import deleteDocument, saveChunks
+from repositories.kb_repository import (
+    deleteDocument,
+    documentExistsForCourses,
+    saveChunks,
+)
 from validators.file_validator import validate_saved_file
 
 
@@ -443,6 +448,7 @@ def ingest_documents(
     documents: list[UploadedDocumentDto] = []
     errors: list[UploadedDocumentErrorDto] = []
     total_chunks = 0
+    seen_filenames: set[str] = set()
 
     for file in files:
         filename = file.filename
@@ -457,6 +463,20 @@ def ingest_documents(
         )
 
         try:
+            if filename in seen_filenames or documentExistsForCourses(
+                businessId=business_id,
+                filename=filename,
+                courseIds=normalized_course_ids,
+            ):
+                logger.warning(
+                    "Duplicate document rejected. File=%s | business_id=%s | course_ids=%s",
+                    filename,
+                    business_id,
+                    normalized_course_ids,
+                )
+                raise DuplicateDocumentException(filename)
+            seen_filenames.add(filename)
+
             pdf, saved_file_path = read_pdf(file)
             document = process_document(
                 pdf, filename, business_id, normalized_course_ids

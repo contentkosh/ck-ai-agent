@@ -50,6 +50,8 @@ MAX_QUERY_LENGTH = int(os.getenv("MAX_QUERY_LENGTH", 1000))
 LLM_MODEL_NAME = os.getenv("LLM_MODEL_NAME", "LFM2-1.2B-RAG")
 LLM_MAX_NEW_TOKENS = int(os.getenv("LLM_MAX_NEW_TOKENS", 1024))
 LLM_REPETITION_PENALTY = float(os.getenv("LLM_REPETITION_PENALTY", 1.05))
+# Load the embedding model and LLM in the background at startup instead of on the first query.
+PRELOAD_MODELS = os.getenv("PRELOAD_MODELS", "True").lower() == "true"
 
 # ==========================================================
 # CHUNKING

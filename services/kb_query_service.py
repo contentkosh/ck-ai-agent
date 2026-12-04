@@ -1,3 +1,4 @@
+import threading
 import time
 from typing import List
 
@@ -37,6 +38,7 @@ from exceptions.contentkosh_exception import ContentKoshException
 from exceptions.knowledge_base_exception import KnowledgeBaseException
 from exceptions.llm_exception import LLMResponseException
 from exceptions.qdrant_exception import QdrantConnectionException
+from exceptions.query_exception import QueryCancelledException
 from repositories.kb_repository import searchChunks
 from services.cache_service import cache_answer, get_cached_answer
 
@@ -64,11 +66,18 @@ def build_prompt(*, context: str, query: str) -> str:
     return KNOWLEDGE_BASE_QA_PROMPT.format(context=context, query=query)
 
 
+def _raise_if_cancelled(cancel_event: threading.Event | None, job_id: str, stage: str) -> None:
+    if cancel_event is not None and cancel_event.is_set():
+        logger.info("Query cancelled before %s. job_id=%s", stage, job_id)
+        raise QueryCancelledException(job_id)
+
+
 def ask_question(
     query: str,
     business_id: str,
     course_ids: list[str],
     job_id: str,
+    cancel_event: threading.Event | None = None,
 ) -> QueryResponse:
     total_start = time.perf_counter()
 
@@ -82,6 +91,7 @@ def ask_question(
         logger.info(QUERY_EMBEDDING_COMPLETED_LOG, job_id)
         logger.info("Query embedding generation completed. job_id=%s Dimensions=%d | duration=%.4fs", job_id, len(queryEmbedding), time.perf_counter() - embedding_start)
 
+        _raise_if_cancelled(cancel_event, job_id, "cache lookup")
         cache_start = time.perf_counter()
         logger.info(CACHE_LOOKUP_STARTED_LOG, job_id)
         cached = None
@@ -111,6 +121,7 @@ def ask_question(
 
         logger.info("Cache lookup completed. job_id=%s duration=%.4fs", job_id, cache_duration)
 
+        _raise_if_cancelled(cancel_event, job_id, "Qdrant retrieval")
         retrieval_start = time.perf_counter()
         logger.info(QDRANT_SEARCH_STARTED_LOG, job_id)
         logger.info("Qdrant retrieval started. job_id=%s Limit=%d", job_id, SEARCH_LIMIT)
@@ -158,11 +169,14 @@ def ask_question(
         prompt = build_prompt(context=contextText, query=query)
         logger.info("[%s] Prompt building completed. Characters=%d | duration=%.4fs", job_id, len(prompt), time.perf_counter() - prompt_start)
 
+        _raise_if_cancelled(cancel_event, job_id, "LLM generation")
         llm_start = time.perf_counter()
         logger.info(LLM_GENERATION_STARTED_LOG, job_id)
 
         try:
-            llmResponse = get_llm().invoke(prompt)
+            llmResponse = get_llm().invoke(prompt, cancel_event=cancel_event)
+        except QueryCancelledException:
+            raise
         except Exception as exception:
             logger.exception(LLM_INVOCATION_FAILED_LOG, exception)
             raise LLMResponseException() from exception
@@ -178,6 +192,7 @@ def ask_question(
 
         logger.info("[%s] Answer generated successfully. Characters=%d", job_id, len(answer))
 
+        _raise_if_cancelled(cancel_event, job_id, "cache write")
         cache_start = time.perf_counter()
         logger.info(CACHE_WRITE_STARTED_LOG, job_id)
 
@@ -200,6 +215,9 @@ def ask_question(
 
         return QueryResponse.from_payload(answer=answer, payload=documentPayload)
 
+    except QueryCancelledException:
+        logger.info("Query stopped after cancellation. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+        raise
     except LLMResponseException:
         logger.info("Query failed during LLM processing. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
         raise

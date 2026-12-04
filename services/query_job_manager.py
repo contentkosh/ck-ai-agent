@@ -1,4 +1,3 @@
-import multiprocessing
 import threading
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
@@ -13,6 +12,7 @@ from configuration.constants import (
     QUERY_JOB_FAILED_LOG,
     QUERY_JOB_STARTED_LOG,
 )
+from exceptions.query_exception import QueryCancelledException
 from services.kb_query_service import ask_question
 
 QUEUED = "queued"
@@ -28,49 +28,25 @@ class QueryJob:
     query: str
     business_id: str
     course_ids: List[str]
-    process: Optional[multiprocessing.Process] = None
-    result_queue: Any = None
     status: str = QUEUED
     result: Any = None
     error: Optional[str] = None
+    # Set by stop_job(); the pipeline checks it between steps and the LLM checks it after every token.
+    cancel_event: threading.Event = field(default_factory=threading.Event)
     done_event: threading.Event = field(default_factory=threading.Event)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
-def _query_worker(
-    job_id: str,
-    query: str,
-    business_id: str,
-    course_ids: List[str],
-    result_queue,
-):
-    try:
-        result = ask_question(
-            query=query,
-            business_id=business_id,
-            course_ids=course_ids,
-            job_id=job_id,
-        )
-
-        result_queue.put(
-            {
-                "job_id": job_id,
-                "status": COMPLETED,
-                "result": result,
-            }
-        )
-
-    except Exception as exception:
-        result_queue.put(
-            {
-                "job_id": job_id,
-                "status": FAILED,
-                "error": str(exception),
-            }
-        )
-
-
 class QueryJobManager:
+    """
+    Runs each query in a background thread of the API process.
+
+    Jobs share the embedding model and LLM already loaded in this process, so models
+    are loaded once instead of once per query. Cancellation is cooperative: stop_job()
+    marks the job cancelled and releases the waiting request immediately, while the
+    worker thread stops at its next check (at most one generated token later).
+    """
+
     def __init__(self):
         self.jobs: Dict[str, QueryJob] = {}
         self.jobs_lock = threading.Lock()
@@ -82,29 +58,12 @@ class QueryJobManager:
         business_id: str,
         course_ids: List[str],
     ) -> str:
-        result_queue = multiprocessing.Queue()
-
         job = QueryJob(
             job_id=job_id,
             query=query,
             business_id=business_id,
             course_ids=course_ids,
-            result_queue=result_queue,
         )
-
-        process = multiprocessing.Process(
-            target=_query_worker,
-            args=(
-                job_id,
-                query,
-                business_id,
-                course_ids,
-                result_queue,
-            ),
-            daemon=True,
-        )
-
-        job.process = process
 
         with self.jobs_lock:
             if job_id in self.jobs:
@@ -113,48 +72,34 @@ class QueryJobManager:
 
         logger.info(QUERY_JOB_CREATED_LOG, job_id)
 
-        process.start()
-
-        with job.lock:
-            if job.status == QUEUED:
-                job.status = RUNNING
-
-        logger.info(QUERY_JOB_STARTED_LOG, job_id)
-
         threading.Thread(
-            target=self._collect_result,
-            args=(job_id,),
+            target=self._run_job,
+            args=(job,),
+            name=f"query-job-{job_id}",
             daemon=True,
         ).start()
 
         return job_id
 
-    def _collect_result(self, job_id: str):
-        job = self.get_job(job_id)
+    def _run_job(self, job: QueryJob):
+        with job.lock:
+            if job.status != QUEUED:
+                return
+            job.status = RUNNING
 
-        if job is None:
-            return
+        logger.info(QUERY_JOB_STARTED_LOG, job.job_id)
 
         try:
-            message = job.result_queue.get()
+            result = ask_question(
+                query=job.query,
+                business_id=job.business_id,
+                course_ids=job.course_ids,
+                job_id=job.job_id,
+                cancel_event=job.cancel_event,
+            )
 
-            with job.lock:
-                if job.status == CANCELLED:
-                    return
-
-                if message["status"] == COMPLETED:
-                    job.result = message["result"]
-                    job.status = COMPLETED
-                    logger.info(QUERY_JOB_COMPLETED_LOG, job_id)
-
-                elif message["status"] == FAILED:
-                    job.error = message.get("error")
-                    job.status = FAILED
-                    logger.error(
-                        QUERY_JOB_FAILED_LOG,
-                        job_id,
-                        job.error,
-                    )
+        except QueryCancelledException:
+            logger.info("Query job worker stopped after cancellation. job_id=%s", job.job_id)
 
         except Exception as exception:
             with job.lock:
@@ -163,20 +108,19 @@ class QueryJobManager:
                     job.error = str(exception)
                     logger.error(
                         QUERY_JOB_FAILED_LOG,
-                        job_id,
+                        job.job_id,
                         job.error,
                     )
 
+        else:
+            with job.lock:
+                if job.status != CANCELLED:
+                    job.result = result
+                    job.status = COMPLETED
+                    logger.info(QUERY_JOB_COMPLETED_LOG, job.job_id)
+
         finally:
             job.done_event.set()
-
-            if job.process and job.process.is_alive():
-                job.process.join(timeout=0.1)
-
-            try:
-                job.result_queue.close()
-            except Exception:
-                pass
 
     def wait_for_result(self, job_id: str):
         job = self.get_job(job_id)
@@ -218,12 +162,7 @@ class QueryJobManager:
             job_id,
         )
 
-        process = job.process
-
-        if process and process.is_alive():
-            process.terminate()
-            process.join(timeout=2)
-
+        job.cancel_event.set()
         job.done_event.set()
 
         logger.info(

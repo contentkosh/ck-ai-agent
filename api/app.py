@@ -1,3 +1,4 @@
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -8,13 +9,29 @@ from api.routes.kb_routes import router as kb_router
 from api.routes.upload_routes import router as upload_router
 from common.exception_handler import register_exception_handlers
 from common.logger import logger
+from common.embedding_client import get_embedding_model
+from common.llm_client import get_llm
+from configuration.config import PRELOAD_MODELS
 from configuration.constants import API_TITLE, API_VERSION
 from configuration.middleware import RequestContextMiddleware
+
+
+def _preload_models():
+    """Load the embedding model and LLM once so the first query doesn't pay for it."""
+    try:
+        logger.info("Model preloading started.")
+        get_embedding_model()
+        get_llm()
+        logger.info("Model preloading completed.")
+    except Exception:
+        logger.exception("Model preloading failed. Models will be loaded on first use.")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("FastAPI application startup initiated")
+    if PRELOAD_MODELS:
+        threading.Thread(target=_preload_models, name="model-preload", daemon=True).start()
     try:
         yield
     except Exception:

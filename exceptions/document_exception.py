@@ -1,7 +1,7 @@
 from http import HTTPStatus
 from common.custom_exceptions import ApplicationException
 from common.error_codes import ErrorCode
-from configuration.error_constants import (DOCUMENT_PROCESSING_ERROR_MESSAGE,EMPTY_DOCUMENT_MESSAGE, NO_READABLE_TEXT_MESSAGE,)
+from configuration.error_constants import (DOCUMENT_PROCESSING_ERROR_MESSAGE, DUPLICATE_DOCUMENT_MESSAGE, EMPTY_DOCUMENT_MESSAGE, NO_READABLE_TEXT_MESSAGE,)
 
 class DocumentProcessingException(ApplicationException):
     """
@@ -34,4 +34,16 @@ class NoReadableTextException(ApplicationException):
             error_code=ErrorCode.NO_READABLE_TEXT,
             message=NO_READABLE_TEXT_MESSAGE,
             status_code=HTTPStatus.BAD_REQUEST,
+        )
+
+class DuplicateDocumentException(ApplicationException):
+    """
+    Raised when a PDF with the same filename already exists for the
+    same business and at least one of the requested courses.
+    """
+    def __init__(self, filename: str):
+        super().__init__(
+            error_code=ErrorCode.DUPLICATE_DOCUMENT,
+            message=DUPLICATE_DOCUMENT_MESSAGE.format(filename),
+            status_code=HTTPStatus.CONFLICT,
         )

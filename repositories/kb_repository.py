@@ -266,6 +266,57 @@ def getUploadedFiles(
         ) from ex
 
 
+def documentExistsForCourses(
+    *, businessId: str, filename: str, courseIds: list[str]
+) -> bool:
+    """Return True if a document with this exact filename already exists
+    in the business collection for any of the given course IDs."""
+    collectionName = ensureCollection(businessId)
+
+    try:
+        logger.info(
+            "Duplicate document check started. Collection=%s | file=%s | courses=%s",
+            collectionName,
+            filename,
+            courseIds,
+        )
+        duplicateFilter = Filter(
+            must=[
+                FieldCondition(key=METADATA_SOURCE, match=MatchValue(value=filename)),
+                FieldCondition(key=METADATA_COURSE_ID, match=MatchAny(any=courseIds)),
+            ]
+        )
+
+        existing, _ = client.scroll(
+            collection_name=collectionName,
+            scroll_filter=duplicateFilter,
+            limit=1,
+            with_payload=False,
+        )
+
+        exists = bool(existing)
+        logger.info(
+            "Duplicate document check completed. file=%s | exists=%s",
+            filename,
+            exists,
+        )
+        return exists
+
+    except Exception as ex:
+        logger.exception(
+            "Duplicate document check failed. file=%s | error=%s", filename, ex
+        )
+
+        if isQdrantConnectionError(ex):
+            raise ContentKoshException(
+                DATABASE_FETCH_ERROR_MESSAGE, cause=QdrantConnectionException()
+            ) from ex
+
+        raise ContentKoshException(
+            DATABASE_FETCH_ERROR_MESSAGE, cause=QdrantFetchException()
+        ) from ex
+
+
 def getCourseIdsForDocument(*, documentId: str, businessId: str) -> list[str] | None:
     collectionName = ensureCollection(businessId)
 

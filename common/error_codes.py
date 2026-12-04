@@ -13,6 +13,7 @@ class ErrorCode(str, Enum):
     DOCUMENT_PROCESSING_FAILED = "DOCUMENT_PROCESSING_FAILED"
     EMPTY_DOCUMENT = "EMPTY_DOCUMENT"
     NO_READABLE_TEXT = "NO_READABLE_TEXT"
+    DUPLICATE_DOCUMENT = "DUPLICATE_DOCUMENT"
 
     # ==========================================
     # Validation Errors (VAL)
