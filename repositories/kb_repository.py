@@ -15,13 +15,9 @@ from configuration.constants import (
     DOCUMENT_NOT_FOUND_LOG,
     FETCH_DOCUMENTS_FAILED_LOG,
     FETCH_DOCUMENTS_LOG,
-    FETCH_RECORDS_FAILED_LOG,
-    FETCH_RECORDS_LOG,
     METADATA_COURSE_ID,
     METADATA_DOCUMENT_ID,
-    METADATA_PAGE,
     METADATA_SOURCE,
-    METADATA_TEXT,
     SEMANTIC_SEARCH_FAILED_LOG,
     SEMANTIC_SEARCH_LOG,
     VECTOR_INSERTION_FAILED_LOG,
@@ -34,10 +30,9 @@ from configuration.error_constants import (
     DATABASE_INSERT_ERROR_MESSAGE,
     DATABASE_SEARCH_ERROR_MESSAGE,
 )
-from database.collection_setup import create_collection_if_missing
+from database.collection_setup import create_collection_if_missing, forget_collection
 from database.qdrant_client_manager import client
 from dto.file_response_dto import UploadedDocumentDto
-from dto.knowledge_base_record_dto import KnowledgeBaseRecordDto
 from exceptions.contentkosh_exception import ContentKoshException
 from exceptions.qdrant_exception import (
     QdrantConnectionException,
@@ -80,7 +75,10 @@ def _scrollRecords(collectionName: str, queryFilter: Optional[Filter] = None) ->
 def ensureCollection(businessId: str) -> str:
     collectionName = get_kb_collection_name(businessId)
     logger.info("Ensuring Knowledge Base collection exists: %s", collectionName)
-    create_collection_if_missing(collectionName)
+    create_collection_if_missing(
+        collectionName,
+        (METADATA_COURSE_ID, METADATA_DOCUMENT_ID, METADATA_SOURCE),
+    )
     logger.info("Knowledge Base collection ready: %s", collectionName)
     return collectionName
 
@@ -89,15 +87,6 @@ def buildUploadedDocument(payload: dict) -> UploadedDocumentDto:
     return UploadedDocumentDto(
         document_id=payload.get(METADATA_DOCUMENT_ID),
         source=payload.get(METADATA_SOURCE),
-    )
-
-
-def buildKnowledgeBaseRecord(payload: dict) -> KnowledgeBaseRecordDto:
-    return KnowledgeBaseRecordDto(
-        document_id=payload.get(METADATA_DOCUMENT_ID),
-        source=payload.get(METADATA_SOURCE),
-        page=payload.get(METADATA_PAGE),
-        text=payload.get(METADATA_TEXT),
     )
 
 
@@ -188,39 +177,6 @@ def searchChunks(
 
         raise ContentKoshException(
             DATABASE_SEARCH_ERROR_MESSAGE, cause=QdrantSearchException()
-        ) from ex
-
-
-def getAllRecords(
-    businessId: str,
-    courseIds: Optional[list[str]] = None,
-) -> list[KnowledgeBaseRecordDto]:
-    collectionName = ensureCollection(businessId)
-
-    try:
-        logger.info(
-            "Fetching Knowledge Base records. Collection=%s | courses=%s",
-            collectionName,
-            courseIds,
-        )
-        queryFilter = _buildMetadataFilter(courseIds=courseIds)
-        records = _scrollRecords(collectionName, queryFilter)
-        responseRecords = [
-            buildKnowledgeBaseRecord(point.payload or {}) for point in records
-        ]
-        logger.info("%s: %s", FETCH_RECORDS_LOG, len(responseRecords))
-        return responseRecords
-
-    except Exception as ex:
-        logger.exception("%s: %s", FETCH_RECORDS_FAILED_LOG, ex)
-
-        if isQdrantConnectionError(ex):
-            raise ContentKoshException(
-                DATABASE_FETCH_ERROR_MESSAGE, cause=QdrantConnectionException()
-            ) from ex
-
-        raise ContentKoshException(
-            DATABASE_FETCH_ERROR_MESSAGE, cause=QdrantFetchException()
         ) from ex
 
 
@@ -424,12 +380,25 @@ def deleteDocument(documentId: str, businessId: str) -> bool:
 
 
 def deleteAllDocuments(businessId: str) -> bool:
-    collectionName = ensureCollection(businessId)
+    """Delete the business's entire Knowledge Base collection.
+
+    Returns False if the collection did not exist. The collection is
+    recreated automatically on the next upload.
+    """
+    collectionName = get_kb_collection_name(businessId)
 
     try:
-        logger.info("Knowledge Base deletion started. Collection=%s", collectionName)
-        client.delete(collection_name=collectionName, points_selector=Filter())
+        logger.info("Knowledge Base collection deletion started. Collection=%s", collectionName)
+
+        if not client.collection_exists(collection_name=collectionName):
+            logger.info("Knowledge Base collection does not exist; nothing deleted. Collection=%s", collectionName)
+            forget_collection(collectionName)
+            return False
+
+        client.delete_collection(collection_name=collectionName)
+        forget_collection(collectionName)
         logger.info(CLEAR_KB_LOG)
+        logger.info("Knowledge Base collection deleted. Collection=%s", collectionName)
         return True
 
     except Exception as exception:

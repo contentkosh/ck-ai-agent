@@ -161,33 +161,34 @@ def clear_knowledge_base(
         )
 
         logger.info(
-            "Knowledge Base document deletion completed. Business ID=%s | Deleted=%s",
+            "Knowledge Base collection deletion completed. Business ID=%s | Deleted=%s",
             business_id,
             deleted,
         )
 
-        if deleted:
-            try:
-                logger.info(
-                    "Knowledge Base cache clearing started. Business ID=%s",
-                    business_id,
-                )
+        # Always drop the cache collection too: a cache without its
+        # Knowledge Base is meaningless.
+        try:
+            logger.info(
+                "Knowledge Base cache clearing started. Business ID=%s",
+                business_id,
+            )
 
-                delete_all_cache(
-                    business_id=business_id,
-                )
+            delete_all_cache(
+                business_id=business_id,
+            )
 
-                logger.info(
-                    "Knowledge Base cache clearing completed. Business ID=%s",
-                    business_id,
-                )
+            logger.info(
+                "Knowledge Base cache clearing completed. Business ID=%s",
+                business_id,
+            )
 
-            except Exception as ex:
-                logger.exception(
-                    CACHE_CLEAR_FAILED_LOG,
-                    business_id,
-                    ex,
-                )
+        except Exception as ex:
+            logger.exception(
+                CACHE_CLEAR_FAILED_LOG,
+                business_id,
+                ex,
+            )
 
         logger.info(
             "Knowledge Base clearing workflow completed. Business ID=%s | Deleted=%s",

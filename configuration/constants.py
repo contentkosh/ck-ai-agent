@@ -25,6 +25,8 @@ METADATA_PAGE = "page"
 METADATA_TEXT = "text"
 METADATA_BUSINESS_ID = "business_id"
 METADATA_COURSE_ID = "course_id"
+METADATA_COURSE_KEY = "course_key"
+METADATA_DOCUMENT_IDS = "document_ids"
 
 # ==========================================================
 # VECTOR SEARCH
@@ -100,8 +102,6 @@ VECTOR_INSERTION_LOG = "Inserted %d vectors."
 VECTOR_INSERTION_FAILED_LOG = "Vector insertion failed: %s"
 SEMANTIC_SEARCH_LOG = "Retrieved %d chunks."
 SEMANTIC_SEARCH_FAILED_LOG = "Semantic search failed: %s"
-FETCH_RECORDS_LOG = "Fetched %d records."
-FETCH_RECORDS_FAILED_LOG = "Unable to fetch records."
 FETCH_DOCUMENTS_LOG = "Found %d document(s)."
 FETCH_DOCUMENTS_FAILED_LOG = "Unable to fetch uploaded documents."
 DELETE_DOCUMENT_LOG = "Deleted document %s."
@@ -152,8 +152,6 @@ TEMP_FILE_DELETE_FAILED_LOG = "Failed to delete temporary upload file '%s': %s"
 # ==========================================================
 
 HEALTH_API_LOG = "[%s] Health API called."
-FETCH_KB_REQUEST_LOG = "[%s] Fetching Knowledge Base."
-FETCH_KB_SUCCESS_LOG = "[%s] Retrieved %d record(s)."
 QUERY_REQUEST_LOG = "[%s] Question received."
 QUERY_SUCCESS_LOG = "[%s] Question answered successfully."
 UPLOAD_REQUEST_LOG = "[%s] Upload request received."

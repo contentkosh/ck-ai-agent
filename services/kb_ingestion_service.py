@@ -49,6 +49,7 @@ from exceptions.document_exception import (
 from exceptions.knowledge_base_exception import KnowledgeBaseException
 from exceptions.qdrant_exception import QdrantConnectionException
 from exceptions.contentkosh_exception import ContentKoshException
+from services.cache_service import invalidate_cache_for_courses
 from repositories.kb_repository import (
     deleteDocument,
     documentExistsForCourses,
@@ -510,6 +511,19 @@ def ingest_documents(
                     logger.exception(
                         "Failed to delete temporary upload file: %s", filename
                     )
+
+    if documents:
+        # New content makes cached answers for these courses potentially stale.
+        try:
+            invalidate_cache_for_courses(
+                business_id=business_id, course_ids=normalized_course_ids
+            )
+        except Exception:
+            logger.exception(
+                "Cache invalidation after upload failed. business_id=%s | course_ids=%s",
+                business_id,
+                normalized_course_ids,
+            )
 
     documents_processed = len(documents)
     documents_failed = len(errors)

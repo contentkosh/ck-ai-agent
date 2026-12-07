@@ -1,0 +1,27 @@
+# Local environments and secrets
+venv/
+.venv/
+env/
+.env
+.env.*
+
+# Large or runtime data (mounted as volumes instead)
+models/
+logs/
+uploads/
+qdrant_storage/
+
+# Git, IDE and Python caches
+.git/
+.gitignore
+.vscode/
+.idea/
+.claude/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Docker files themselves
+Dockerfile
+docker-compose.yml
+.dockerignore

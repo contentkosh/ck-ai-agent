@@ -13,6 +13,10 @@ def delete_collection(
     """
     Delete the Knowledge Base Qdrant collection belonging
     to the specified business.
+
+    NOTE: the running API caches which collections it has already
+    verified. Restart the API after deleting a collection so it is
+    recreated on next use.
     """
     collection_name = get_kb_collection_name(
         business_id,

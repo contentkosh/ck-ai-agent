@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Optional
 from pydantic import BaseModel
 
 
@@ -25,12 +25,6 @@ class CacheResponse(BaseModel):
     page: Optional[int] = None
     similarity_score: Optional[float] = None
 
-
-class KnowledgeBaseResponse(BaseModel):
-    request_id: str
-    total_records: int
-    records: list[Any]
-    similarity_score: Optional[float] = None
 
 class QueryJobResponse(BaseModel):
     job_id: str

@@ -5,10 +5,20 @@ from typing import List
 from common.embedding_client import get_embedding_model
 from common.llm_client import get_llm
 from common.logger import logger
-from configuration.config import SEARCH_LIMIT
+from common.reranker_client import get_reranker
+from configuration.config import (
+    EMBEDDING_QUERY_INSTRUCTION,
+    RERANK_CANDIDATES,
+    RERANK_RETRIEVAL_THRESHOLD,
+    RERANK_SCORE_THRESHOLD,
+    RERANKER_ENABLED,
+    SEARCH_LIMIT,
+    SEARCH_SCORE_THRESHOLD,
+)
 from configuration.constants import (
     CHAT_SERVICE_FAILED_LOG,
     LLM_INVOCATION_FAILED_LOG,
+    METADATA_DOCUMENT_ID,
     METADATA_TEXT,
     NO_RELEVANT_CHUNKS_LOG,
     QUERY_RECEIVED_LOG,
@@ -66,6 +76,53 @@ def build_prompt(*, context: str, query: str) -> str:
     return KNOWLEDGE_BASE_QA_PROMPT.format(context=context, query=query)
 
 
+def _vector_top_chunks(searchResults: List) -> List:
+    """Vector-only selection: the current behaviour, used when reranking is off or fails."""
+    return [
+        searchResult
+        for searchResult in searchResults
+        if searchResult.score >= SEARCH_SCORE_THRESHOLD
+    ][:SEARCH_LIMIT]
+
+
+def rerank_chunks(*, query: str, searchResults: List, job_id: str) -> List:
+    """
+    Re-score the Qdrant candidates with the cross-encoder and keep the best SEARCH_LIMIT.
+
+    Falls back to the vector order if the reranker fails, so a query never breaks because of it.
+    """
+    try:
+        ranked = get_reranker().rerank(query, searchResults)
+    except Exception:
+        logger.exception("Reranking failed. Falling back to vector order. job_id=%s", job_id)
+        return _vector_top_chunks(searchResults)
+
+    selected = [
+        (searchResult, score)
+        for searchResult, score in ranked
+        if score >= RERANK_SCORE_THRESHOLD
+    ][:SEARCH_LIMIT]
+
+    for index, (searchResult, score) in enumerate(selected, start=1):
+        logger.info(
+            "[%s] [RERANK] Chunk %d | rerank_score=%.4f | vector_score=%.4f | source=%s | page=%s",
+            job_id,
+            index,
+            score,
+            searchResult.score,
+            searchResult.payload.get("source"),
+            searchResult.payload.get("page"),
+        )
+
+    logger.info(
+        "Reranking kept %d of %d candidates. job_id=%s",
+        len(selected),
+        len(searchResults),
+        job_id,
+    )
+    return [searchResult for searchResult, _ in selected]
+
+
 def _raise_if_cancelled(cancel_event: threading.Event | None, job_id: str, stage: str) -> None:
     if cancel_event is not None and cancel_event.is_set():
         logger.info("Query cancelled before %s. job_id=%s", stage, job_id)
@@ -87,7 +144,7 @@ def ask_question(
 
         embedding_start = time.perf_counter()
         logger.info(QUERY_EMBEDDING_STARTED_LOG, job_id)
-        queryEmbedding = get_embedding_model().encode(query).tolist()
+        queryEmbedding = get_embedding_model().encode(EMBEDDING_QUERY_INSTRUCTION + query).tolist()
         logger.info(QUERY_EMBEDDING_COMPLETED_LOG, job_id)
         logger.info("Query embedding generation completed. job_id=%s Dimensions=%d | duration=%.4fs", job_id, len(queryEmbedding), time.perf_counter() - embedding_start)
 
@@ -124,10 +181,18 @@ def ask_question(
         _raise_if_cancelled(cancel_event, job_id, "Qdrant retrieval")
         retrieval_start = time.perf_counter()
         logger.info(QDRANT_SEARCH_STARTED_LOG, job_id)
-        logger.info("Qdrant retrieval started. job_id=%s Limit=%d", job_id, SEARCH_LIMIT)
+        retrieval_limit = RERANK_CANDIDATES if RERANKER_ENABLED else SEARCH_LIMIT
+        retrieval_threshold = RERANK_RETRIEVAL_THRESHOLD if RERANKER_ENABLED else SEARCH_SCORE_THRESHOLD
+        logger.info("Qdrant retrieval started. job_id=%s Limit=%d | Reranker=%s", job_id, retrieval_limit, RERANKER_ENABLED)
 
         try:
-            searchResults = searchChunks(queryEmbedding=queryEmbedding, businessId=business_id, courseIds=course_ids, limit=SEARCH_LIMIT)
+            searchResults = searchChunks(
+                queryEmbedding=queryEmbedding,
+                businessId=business_id,
+                courseIds=course_ids,
+                limit=retrieval_limit,
+                scoreThreshold=retrieval_threshold,
+            )
         except ContentKoshException as exception:
             logger.exception(CHAT_SERVICE_FAILED_LOG, exception)
             if isinstance(exception.cause, QdrantConnectionException):
@@ -137,6 +202,12 @@ def ask_question(
         retrieval_duration = time.perf_counter() - retrieval_start
         logger.info(QDRANT_SEARCH_COMPLETED_LOG, job_id, len(searchResults))
         logger.info("Qdrant retrieval completed. job_id=%s duration=%.4fs", job_id, retrieval_duration)
+
+        if RERANKER_ENABLED and searchResults:
+            _raise_if_cancelled(cancel_event, job_id, "reranking")
+            rerank_start = time.perf_counter()
+            searchResults = rerank_chunks(query=query, searchResults=searchResults, job_id=job_id)
+            logger.info("Reranking step completed. job_id=%s duration=%.4fs", job_id, time.perf_counter() - rerank_start)
 
         if not searchResults:
             logger.warning(NO_RELEVANT_CHUNKS_LOG)
@@ -205,6 +276,13 @@ def ask_question(
                 documentPayload=documentPayload,
                 business_id=business_id,
                 course_ids=course_ids,
+                document_ids=list(
+                    dict.fromkeys(
+                        searchResult.payload.get(METADATA_DOCUMENT_ID)
+                        for searchResult in searchResults
+                        if searchResult.payload.get(METADATA_DOCUMENT_ID)
+                    )
+                ),
             )
             logger.info(CACHE_WRITE_COMPLETED_LOG, job_id)
         except Exception:

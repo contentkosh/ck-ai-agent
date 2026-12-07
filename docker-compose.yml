@@ -1,0 +1,45 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.18.2
+    container_name: ck-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: ck-api
+    env_file:
+      - .env
+    environment:
+      # Inside Compose, Qdrant is reached by its service name, not localhost.
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: "6333"
+      API_HOST: 0.0.0.0
+      API_PORT: "8000"
+      API_RELOAD: "False"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./logs:/app/logs
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      - qdrant
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  # Reuse the existing Qdrant data volume so current collections are kept.
+  qdrant_storage:
+    external: true
+  # Hugging Face cache, so the embedding model is downloaded only once.
+  hf_cache:

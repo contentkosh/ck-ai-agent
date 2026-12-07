@@ -1,46 +1,22 @@
 
 import time
-from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 
 from api.dependencies import get_request_context
 from common.logger import logger
 from configuration.constants import (
-    FETCH_KB_REQUEST_LOG,
-    FETCH_KB_SUCCESS_LOG,
-    KNOWLEDGE_BASE_ROUTE,
     QUERY_KNOWLEDGE_BASE_ROUTE,
     QUERY_REQUEST_LOG,
     QUERY_SUCCESS_LOG,
 )
 from configuration.context import RequestContext
 from dto.request_dto import QueryRequest
-from dto.response_dto import KnowledgeBaseResponse, QueryJobResponse, QueryResponse
-from services.kb_service import get_knowledge_base_records
+from dto.response_dto import QueryJobResponse, QueryResponse
 from services.query_job_manager import query_job_manager
 from validators.query_validator import validate_query
 
 router = APIRouter()
-
-
-@router.get(KNOWLEDGE_BASE_ROUTE, response_model=KnowledgeBaseResponse)
-def get_knowledge_base(
-    business_id: str,
-    course_ids: List[str] = Query(...),
-    context: RequestContext = Depends(get_request_context),
-) -> KnowledgeBaseResponse:
-    """Retrieve Knowledge Base records."""
-    logger.info(FETCH_KB_REQUEST_LOG, context.request_id)
-    try:
-        logger.info("[%s] Knowledge Base retrieval started. Business ID=%s | Course IDs=%s", context.request_id, business_id, course_ids)
-        records = get_knowledge_base_records(business_id=business_id, course_ids=course_ids)
-        logger.info("[%s] Knowledge Base retrieval completed. Records=%d", context.request_id, len(records))
-        logger.info(FETCH_KB_SUCCESS_LOG, context.request_id, len(records))
-        return KnowledgeBaseResponse(request_id=context.request_id, total_records=len(records), records=records)
-    except Exception:
-        logger.exception("[%s] Knowledge Base retrieval request failed.", context.request_id)
-        raise
 
 
 @router.post(QUERY_KNOWLEDGE_BASE_ROUTE, response_model=QueryResponse)

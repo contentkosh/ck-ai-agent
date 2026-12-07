@@ -11,16 +11,19 @@ from common.exception_handler import register_exception_handlers
 from common.logger import logger
 from common.embedding_client import get_embedding_model
 from common.llm_client import get_llm
-from configuration.config import PRELOAD_MODELS
+from common.reranker_client import get_reranker
+from configuration.config import PRELOAD_MODELS, RERANKER_ENABLED
 from configuration.constants import API_TITLE, API_VERSION
 from configuration.middleware import RequestContextMiddleware
 
 
 def _preload_models():
-    """Load the embedding model and LLM once so the first query doesn't pay for it."""
+    """Load the embedding model, reranker and LLM once so the first query doesn't pay for it."""
     try:
         logger.info("Model preloading started.")
         get_embedding_model()
+        if RERANKER_ENABLED:
+            get_reranker()
         get_llm()
         logger.info("Model preloading completed.")
     except Exception:

@@ -25,6 +25,13 @@ def normalize_id(value: str) -> str:
     return normalized_value
 
 
+def build_course_key(course_ids: list[str]) -> str:
+    """
+    Return an order-independent key for an exact set of course IDs.
+    """
+    return ",".join(sorted(set(course_ids)))
+
+
 def get_kb_collection_name(business_id: str) -> str:
     """
     Return the versioned Knowledge Base collection name.

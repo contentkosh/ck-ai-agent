@@ -36,6 +36,25 @@ SEARCH_SCORE_THRESHOLD = float(os.getenv("SEARCH_SCORE_THRESHOLD", 0.50))
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-base-en-v1.5")
 EMBEDDING_DIMENSION = int(os.getenv("EMBEDDING_DIMENSION", 768))
 EMBEDDING_BATCH_SIZE = int(os.getenv("EMBEDDING_BATCH_SIZE", 32))
+# BGE models expect this instruction on queries only (not on document chunks).
+EMBEDDING_QUERY_INSTRUCTION = os.getenv(
+    "EMBEDDING_QUERY_INSTRUCTION",
+    "Represent this sentence for searching relevant passages: ",
+)
+
+# ==========================================================
+# RERANKER
+# ==========================================================
+
+# Cross-encoder that re-scores the Qdrant candidates before they go to the LLM.
+RERANKER_ENABLED = os.getenv("RERANKER_ENABLED", "True").lower() == "true"
+RERANKER_MODEL = os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-v2-m3")
+# Chunks fetched from Qdrant before reranking (the best SEARCH_LIMIT of them go to the LLM).
+RERANK_CANDIDATES = int(os.getenv("RERANK_CANDIDATES", 25))
+# Looser vector cut-off used for the candidate set when the reranker is on.
+RERANK_RETRIEVAL_THRESHOLD = float(os.getenv("RERANK_RETRIEVAL_THRESHOLD", 0.30))
+# Drop reranked chunks scoring below this (0-1). 0 keeps all of them.
+RERANK_SCORE_THRESHOLD = float(os.getenv("RERANK_SCORE_THRESHOLD", 0.0))
 
 # ==========================================================
 # QUERY VALIDATION
@@ -81,4 +100,3 @@ LOG_BACKUP_COUNT = int(os.getenv("LOG_BACKUP_COUNT", 5))
 CACHE_ENABLED = os.getenv("CACHE_ENABLED", "True").lower() == "true"
 CACHE_SIMILARITY_THRESHOLD = float(os.getenv("CACHE_SIMILARITY_THRESHOLD", 0.85))
 CACHE_TOP_K = int(os.getenv("CACHE_TOP_K", 1))
-MAX_CACHE_SIZE = int(os.getenv("MAX_CACHE_SIZE", 5000))

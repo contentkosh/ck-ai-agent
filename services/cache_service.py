@@ -2,7 +2,7 @@ from common.logger import logger
 from configuration.config import CACHE_ENABLED, CACHE_SIMILARITY_THRESHOLD
 from configuration.constants import INVALID_CACHE_RESPONSES
 from dto.response_dto import CacheResponse
-from repositories.cache_repository import save_cache, search_cache
+from repositories.cache_repository import delete_cache_for_courses, save_cache, search_cache
 
 
 def get_cached_answer(query_embedding: list[float], *, business_id: str, course_ids: list[str]):
@@ -55,7 +55,17 @@ def should_cache(answer: str) -> bool:
     return True
 
 
-def cache_answer(*, question: str, embedding: list[float], context: str, answer: str, documentPayload: dict, business_id: str, course_ids: list[str]):
+def invalidate_cache_for_courses(*, business_id: str, course_ids: list[str]) -> None:
+    if not CACHE_ENABLED:
+        logger.info("Cache invalidation skipped because cache is disabled.")
+        return
+
+    logger.info("Cache invalidation started. Business ID=%s | Course IDs=%s", business_id, course_ids)
+    delete_cache_for_courses(business_id=business_id, course_ids=course_ids)
+    logger.info("Cache invalidation completed. Business ID=%s | Course IDs=%s", business_id, course_ids)
+
+
+def cache_answer(*, question: str, embedding: list[float], context: str, answer: str, documentPayload: dict, business_id: str, course_ids: list[str], document_ids: list[str]):
     if not CACHE_ENABLED:
         logger.info("Cache write skipped because cache is disabled.")
         return
@@ -66,7 +76,7 @@ def cache_answer(*, question: str, embedding: list[float], context: str, answer:
     logger.info("Cache write started. Business ID=%s | Course IDs=%s", business_id, course_ids)
 
     try:
-        save_cache(question=question, embedding=embedding, context=context, answer=answer, documentPayload=documentPayload, business_id=business_id, course_ids=course_ids)
+        save_cache(question=question, embedding=embedding, context=context, answer=answer, documentPayload=documentPayload, business_id=business_id, course_ids=course_ids, document_ids=document_ids)
         logger.info("Cache write completed successfully.")
     except Exception:
         logger.exception("Cache write failed.")
