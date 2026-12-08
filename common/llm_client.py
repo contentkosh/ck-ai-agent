@@ -77,6 +77,7 @@ class LocalLLM:
             answer = self.tokenizer.decode(outputs[0][input_length:], skip_special_tokens=True)
             response = type("LLMResponse", (), {})()
             response.content = answer.strip()
+            response.generated_tokens = generated_tokens
             duration = time.perf_counter() - start_time
             logger.info("LLM generation completed. Generated tokens=%d | duration=%.3fs", generated_tokens, duration)
             return response
@@ -95,6 +96,10 @@ def get_llm():
         if _llm is not None:
             return _llm
         return _load_llm()
+
+
+def is_loaded() -> bool:
+    return _llm is not None
 
 
 def _load_llm():

@@ -2,22 +2,38 @@ from typing import Optional
 
 from httpx import ConnectError
 from qdrant_client.http.exceptions import ResponseHandlingException
-from qdrant_client.models import FieldCondition, Filter, MatchAny, MatchValue
+from qdrant_client.models import (
+    FieldCondition,
+    Filter,
+    Fusion,
+    FusionQuery,
+    MatchAny,
+    MatchValue,
+    Prefetch,
+)
 
 from common.collection_utils import get_kb_collection_name
 from common.logger import logger
-from configuration.config import SCROLL_LIMIT, SEARCH_LIMIT, SEARCH_SCORE_THRESHOLD
+from common.sparse_embedding_client import get_sparse_model
+from configuration.config import (
+    HYBRID_SEARCH_ENABLED,
+    SCROLL_LIMIT,
+    SEARCH_LIMIT,
+    SEARCH_SCORE_THRESHOLD,
+)
 from configuration.constants import (
     CLEAR_KB_FAILED_LOG,
     CLEAR_KB_LOG,
     DELETE_DOCUMENT_FAILED_LOG,
     DELETE_DOCUMENT_LOG,
+    DENSE_VECTOR_NAME,
     DOCUMENT_NOT_FOUND_LOG,
     FETCH_DOCUMENTS_FAILED_LOG,
     FETCH_DOCUMENTS_LOG,
     METADATA_COURSE_ID,
     METADATA_DOCUMENT_ID,
     METADATA_SOURCE,
+    SPARSE_VECTOR_NAME,
     SEMANTIC_SEARCH_FAILED_LOG,
     SEMANTIC_SEARCH_LOG,
     VECTOR_INSERTION_FAILED_LOG,
@@ -43,7 +59,11 @@ from exceptions.qdrant_exception import (
 )
 
 
-def _scrollRecords(collectionName: str, queryFilter: Optional[Filter] = None) -> list:
+def _scrollRecords(
+    collectionName: str,
+    queryFilter: Optional[Filter] = None,
+    withPayload: bool | list[str] = True,
+) -> list:
     allRecords: list = []
     nextOffset = None
     pageCount = 0
@@ -55,7 +75,7 @@ def _scrollRecords(collectionName: str, queryFilter: Optional[Filter] = None) ->
             scroll_filter=queryFilter,
             limit=SCROLL_LIMIT,
             offset=nextOffset,
-            with_payload=True,
+            with_payload=withPayload,
         )
         allRecords.extend(records)
         pageCount += 1
@@ -78,6 +98,7 @@ def ensureCollection(businessId: str) -> str:
     create_collection_if_missing(
         collectionName,
         (METADATA_COURSE_ID, METADATA_DOCUMENT_ID, METADATA_SOURCE),
+        hybrid=True,
     )
     logger.info("Knowledge Base collection ready: %s", collectionName)
     return collectionName
@@ -134,28 +155,63 @@ def searchChunks(
     queryEmbedding: list[float],
     businessId: str,
     courseIds: list[str],
+    *,
+    queryText: str,
     limit: int = SEARCH_LIMIT,
     scoreThreshold: Optional[float] = SEARCH_SCORE_THRESHOLD,
 ):
+    """
+    Find the chunks most relevant to the question.
+
+    Hybrid (HYBRID_SEARCH_ENABLED): dense and BM25 searches run side by side and are
+    fused with Reciprocal Rank Fusion. scoreThreshold (cosine) applies to the dense
+    side only, and the returned scores are RRF scores, not cosine similarities.
+
+    Dense only: a plain cosine search, scores are cosine similarities.
+    """
     collectionName = ensureCollection(businessId)
 
     try:
         logger.info(
-            "Qdrant semantic search started. Collection=%s | courses=%s | limit=%d | score_threshold=%s",
+            "Qdrant search started. Collection=%s | hybrid=%s | courses=%s | limit=%d | dense_score_threshold=%s",
             collectionName,
+            HYBRID_SEARCH_ENABLED,
             courseIds,
             limit,
             scoreThreshold,
         )
         queryFilter = _buildMetadataFilter(courseIds=courseIds)
 
-        searchResult = client.query_points(
-            collection_name=collectionName,
-            query=queryEmbedding,
-            query_filter=queryFilter,
-            limit=limit,
-            score_threshold=scoreThreshold,
-        )
+        if HYBRID_SEARCH_ENABLED:
+            searchResult = client.query_points(
+                collection_name=collectionName,
+                prefetch=[
+                    Prefetch(
+                        query=queryEmbedding,
+                        using=DENSE_VECTOR_NAME,
+                        filter=queryFilter,
+                        limit=limit,
+                        score_threshold=scoreThreshold,
+                    ),
+                    Prefetch(
+                        query=get_sparse_model().embed_query(queryText),
+                        using=SPARSE_VECTOR_NAME,
+                        filter=queryFilter,
+                        limit=limit,
+                    ),
+                ],
+                query=FusionQuery(fusion=Fusion.RRF),
+                limit=limit,
+            )
+        else:
+            searchResult = client.query_points(
+                collection_name=collectionName,
+                query=queryEmbedding,
+                using=DENSE_VECTOR_NAME,
+                query_filter=queryFilter,
+                limit=limit,
+                score_threshold=scoreThreshold,
+            )
 
         logger.info("%s: %s", SEMANTIC_SEARCH_LOG, len(searchResult.points))
 
@@ -193,7 +249,12 @@ def getUploadedFiles(
             courseIds,
         )
         courseFilter = _buildMetadataFilter(courseIds=courseIds)
-        records = _scrollRecords(collectionName, courseFilter)
+        # Only the fields needed to list documents, not every chunk's text.
+        records = _scrollRecords(
+            collectionName,
+            courseFilter,
+            withPayload=[METADATA_DOCUMENT_ID, METADATA_SOURCE],
+        )
         documents: dict[str, UploadedDocumentDto] = {}
 
         for point in records:

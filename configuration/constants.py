@@ -10,8 +10,6 @@ PDF_MAGIC_BYTES = b"%PDF"
 # ==========================================================
 
 DEFAULT_ENCODING = "utf-8"
-DEFAULT_CHUNK_SIZE = 500
-DEFAULT_CHUNK_OVERLAP = 50
 BYTES_PER_MB = 1024 * 1024
 
 # ==========================================================
@@ -27,6 +25,13 @@ METADATA_BUSINESS_ID = "business_id"
 METADATA_COURSE_ID = "course_id"
 METADATA_COURSE_KEY = "course_key"
 METADATA_DOCUMENT_IDS = "document_ids"
+
+# ==========================================================
+# VECTOR NAMES (Knowledge Base collections)
+# ==========================================================
+
+DENSE_VECTOR_NAME = "dense"
+SPARSE_VECTOR_NAME = "bm25"
 
 # ==========================================================
 # VECTOR SEARCH
@@ -56,6 +61,7 @@ EMPTY_QUERY_ERROR = "Query cannot be empty."
 # ==========================================================
 
 HEALTH_ROUTE = "/"
+READY_ROUTE = "/ready"
 LLM_BASE_ROUTE = "/llm"
 KNOWLEDGE_BASE_ROUTE = f"{LLM_BASE_ROUTE}/kb"
 QUERY_KNOWLEDGE_BASE_ROUTE = f"{KNOWLEDGE_BASE_ROUTE}/query"
@@ -91,7 +97,7 @@ COLLECTION_SETUP_FAILED_LOG = "Failed to verify or create Qdrant collection."
 # LLM LOGS
 # ==========================================================
 
-LLM_INVOCATION_FAILED_LOG = "LLM invocation failed."
+LLM_INVOCATION_FAILED_LOG = "LLM invocation failed: %s"
 
 # ==========================================================
 # DATABASE LOGS

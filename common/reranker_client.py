@@ -74,3 +74,7 @@ def get_reranker() -> LocalRerankerClient:
                 _reranker = LocalRerankerClient()
 
     return _reranker
+
+
+def is_loaded() -> bool:
+    return _reranker is not None

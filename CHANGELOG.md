@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.0.5] - Hybrid Search, Bigger Chunks, Readiness Check & Query Timing
+
+**JIRA:** CK-XXX  
+**Author:** Mukund Upadhyay
+
+### Features
+
+#### Hybrid Search (BM25 + Dense)
+- **Two searches combined:** every chunk now stores a dense BGE vector (`dense`) and a BM25 keyword vector (`bm25`, from `Qdrant/bm25` via fastembed). Queries run both and merge them with Reciprocal Rank Fusion (RRF), so exact terms such as names, codes and formulas are no longer missed.
+- **Fits the existing pipeline:** the cosine cut-off applies to the dense side only, and the fused 25 candidates go to the reranker as before.
+- **Configurable:** `HYBRID_SEARCH_ENABLED` (default `True`) and `SPARSE_MODEL`. BM25 vectors are always stored, so hybrid search can be switched on and off without re-uploading.
+- **Comparison script:** `db_scripts/compare_retrieval.py` now compares hybrid (or dense) retrieval with the reranked result.
+
+#### Readiness Check
+- **`GET /ready`:** returns 200 only when the embedding, BM25, reranker and LLM models are loaded and Qdrant is reachable. Otherwise it returns 503 with a JSON body showing what isn't ready.
+- **Docker healthcheck:** Docker Compose calls `/ready`, so `docker compose ps` shows `healthy` once the API can answer. These calls are not logged.
+
+#### Query Timing Log
+- **One summary line per question:** every question ends with a `[QUERY TIMING]` log line showing the total time, the outcome, and how long each step took (embedding, cache lookup, retrieval, rerank, LLM, cache write). Steps that didn't run are left out.
+- **LLM speed:** the line also shows the number of generated tokens and tokens per second.
+- **Every outcome:** it is written for `answered`, `cache_hit`, `not_found`, `cancelled`, `failed_llm`, `failed_knowledge_base` and `failed`.
+- **Replaces scattered lines:** the separate "Query completed … total=" lines are removed.
+
+#### Code Changes Without Rebuilding
+- **Code mount:** new `docker-compose.override.yml`, which Compose loads automatically, mounts the code folders into the API container read-only.
+- **Apply code changes:** run `docker compose restart api`. A rebuild is only needed when `requirements.txt` or the `Dockerfile` changes.
+
+### Improvements
+- **Bigger chunks:** the chunk size defaults change from 500 to 1000 characters and the overlap from 50 to 150, so definitions and explanations are no longer split across chunks.
+- **Faster `GET /llm/files`:** it fetches only `document_id` and `source` from Qdrant instead of every chunk's full text.
+- **Query jobs are removed once answered:** finished jobs no longer stay in memory for the life of the process.
+- **BM25 model cached:** its files are kept in the `hf_cache` Docker volume (`FASTEMBED_CACHE_PATH`).
+- **`db_scripts/create_collection.py`:** now creates a business's hybrid collection: `python db_scripts/create_collection.py <business_id>`.
+- **README:**
+  - Separate Docker commands: build (`docker compose build`), run (`docker compose up -d`), apply code changes (`docker compose restart api`), close (`docker compose down`) and delete images (`docker compose down --rmi all`).
+  - Hybrid search, `/ready` and the `[QUERY TIMING]` line are documented.
+
+### Bug Fixes
+- **LLM error logging:** when the LLM failed, its error message was replaced by Python's `--- Logging error ---` because the log text had no `%s` for the error. The real error is now logged.
+
+### Removed
+- **Unused constants:** `DEFAULT_CHUNK_SIZE` and `DEFAULT_CHUNK_OVERLAP`.
+- **Cloudflare tunnel docs:** all Cloudflare content is removed from the README. The tunnel is not part of the documented setup.
+
+### Breaking Changes
+- **New collection names:** Knowledge Base collections are now `kb_{business_id}_hybrid`, with named `dense` and `bm25` vectors. The old `kb_{business_id}_bge` collections are no longer read. **Upload all PDFs again**, then delete the old collections. Cache collections are unchanged.
+- **Job IDs:** after a question is answered its `job_id` is forgotten. `POST /query/{job_id}/stop` then returns 404, and the same `job_id` can be used again.
+- **Bigger chunks:** existing documents keep their old 500-character chunks until they are uploaded again.
+- **New dependency:** `fastembed==0.9.1`. Rebuild the image once with `docker compose build`, then run `docker compose up -d`.
+
+---
+
 ## [0.0.4] - Reranker, Docker & Dependency Cleanup
 
 **JIRA:** CK-XXX  

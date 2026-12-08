@@ -110,3 +110,7 @@ def get_embedding_model() -> LocalEmbeddingClient:
                 _embedding_model = LocalEmbeddingClient()
 
     return _embedding_model
+
+
+def is_loaded() -> bool:
+    return _embedding_model is not None

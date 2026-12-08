@@ -8,6 +8,7 @@ from common.logger import logger
 from common.reranker_client import get_reranker
 from configuration.config import (
     EMBEDDING_QUERY_INSTRUCTION,
+    HYBRID_SEARCH_ENABLED,
     RERANK_CANDIDATES,
     RERANK_RETRIEVAL_THRESHOLD,
     RERANK_SCORE_THRESHOLD,
@@ -76,8 +77,16 @@ def build_prompt(*, context: str, query: str) -> str:
     return KNOWLEDGE_BASE_QA_PROMPT.format(context=context, query=query)
 
 
-def _vector_top_chunks(searchResults: List) -> List:
-    """Vector-only selection: the current behaviour, used when reranking is off or fails."""
+def _retrieval_top_chunks(searchResults: List) -> List:
+    """
+    Keep the best SEARCH_LIMIT chunks in retrieval order. Used when reranking fails.
+
+    Hybrid scores are RRF fusion scores, not cosine, so SEARCH_SCORE_THRESHOLD is only
+    applied in dense-only mode. (In hybrid mode the dense side was already filtered.)
+    """
+    if HYBRID_SEARCH_ENABLED:
+        return searchResults[:SEARCH_LIMIT]
+
     return [
         searchResult
         for searchResult in searchResults
@@ -94,8 +103,8 @@ def rerank_chunks(*, query: str, searchResults: List, job_id: str) -> List:
     try:
         ranked = get_reranker().rerank(query, searchResults)
     except Exception:
-        logger.exception("Reranking failed. Falling back to vector order. job_id=%s", job_id)
-        return _vector_top_chunks(searchResults)
+        logger.exception("Reranking failed. Falling back to retrieval order. job_id=%s", job_id)
+        return _retrieval_top_chunks(searchResults)
 
     selected = [
         (searchResult, score)
@@ -105,7 +114,7 @@ def rerank_chunks(*, query: str, searchResults: List, job_id: str) -> List:
 
     for index, (searchResult, score) in enumerate(selected, start=1):
         logger.info(
-            "[%s] [RERANK] Chunk %d | rerank_score=%.4f | vector_score=%.4f | source=%s | page=%s",
+            "[%s] [RERANK] Chunk %d | rerank_score=%.4f | retrieval_score=%.4f | source=%s | page=%s",
             job_id,
             index,
             score,
@@ -129,6 +138,33 @@ def _raise_if_cancelled(cancel_event: threading.Event | None, job_id: str, stage
         raise QueryCancelledException(job_id)
 
 
+# Order of the steps in the [QUERY TIMING] line.
+_TIMING_STAGES = ("embedding", "cache", "retrieval", "rerank", "llm", "cache_write")
+
+
+def _log_query_timing(
+    *,
+    job_id: str,
+    outcome: str,
+    total: float,
+    timings: dict[str, float],
+    llm_tokens: int | None,
+) -> None:
+    """One summary line per query: total time and how long each step that ran took."""
+    parts = [f"job_id={job_id}", f"outcome={outcome}", f"total={total:.2f}s"]
+
+    for stage in _TIMING_STAGES:
+        if stage not in timings:
+            continue
+        part = f"{stage}={timings[stage]:.2f}s"
+        if stage == "llm" and llm_tokens is not None:
+            speed = llm_tokens / timings[stage] if timings[stage] > 0 else 0.0
+            part += f" ({llm_tokens} tokens, {speed:.1f} tok/s)"
+        parts.append(part)
+
+    logger.info("[QUERY TIMING] %s", " | ".join(parts))
+
+
 def ask_question(
     query: str,
     business_id: str,
@@ -137,6 +173,10 @@ def ask_question(
     cancel_event: threading.Event | None = None,
 ) -> QueryResponse:
     total_start = time.perf_counter()
+    # Filled in as the query runs; logged as one [QUERY TIMING] line in the finally block.
+    timings: dict[str, float] = {}
+    outcome = "failed"
+    llm_tokens: int | None = None
 
     try:
         logger.info(QUERY_RECEIVED_LOG, query)
@@ -145,8 +185,9 @@ def ask_question(
         embedding_start = time.perf_counter()
         logger.info(QUERY_EMBEDDING_STARTED_LOG, job_id)
         queryEmbedding = get_embedding_model().encode(EMBEDDING_QUERY_INSTRUCTION + query).tolist()
+        timings["embedding"] = time.perf_counter() - embedding_start
         logger.info(QUERY_EMBEDDING_COMPLETED_LOG, job_id)
-        logger.info("Query embedding generation completed. job_id=%s Dimensions=%d | duration=%.4fs", job_id, len(queryEmbedding), time.perf_counter() - embedding_start)
+        logger.info("Query embedding generation completed. job_id=%s Dimensions=%d | duration=%.4fs", job_id, len(queryEmbedding), timings["embedding"])
 
         _raise_if_cancelled(cancel_event, job_id, "cache lookup")
         cache_start = time.perf_counter()
@@ -161,11 +202,12 @@ def ask_question(
             logger.exception("Cache lookup failed. Continuing with Knowledge Base retrieval. job_id=%s", job_id)
 
         cache_duration = time.perf_counter() - cache_start
+        timings["cache"] = cache_duration
 
         if cached:
             logger.info(CACHE_HIT_LOG, job_id)
             logger.info("Cache lookup completed. job_id=%s duration=%.4fs", job_id, cache_duration)
-            logger.info("Query completed successfully from cache. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+            outcome = "cache_hit"
             return QueryResponse(
                 answer=cached.answer,
                 document_id=cached.document_id,
@@ -183,13 +225,14 @@ def ask_question(
         logger.info(QDRANT_SEARCH_STARTED_LOG, job_id)
         retrieval_limit = RERANK_CANDIDATES if RERANKER_ENABLED else SEARCH_LIMIT
         retrieval_threshold = RERANK_RETRIEVAL_THRESHOLD if RERANKER_ENABLED else SEARCH_SCORE_THRESHOLD
-        logger.info("Qdrant retrieval started. job_id=%s Limit=%d | Reranker=%s", job_id, retrieval_limit, RERANKER_ENABLED)
+        logger.info("Qdrant retrieval started. job_id=%s Limit=%d | Hybrid=%s | Reranker=%s", job_id, retrieval_limit, HYBRID_SEARCH_ENABLED, RERANKER_ENABLED)
 
         try:
             searchResults = searchChunks(
                 queryEmbedding=queryEmbedding,
                 businessId=business_id,
                 courseIds=course_ids,
+                queryText=query,
                 limit=retrieval_limit,
                 scoreThreshold=retrieval_threshold,
             )
@@ -200,6 +243,7 @@ def ask_question(
             raise KnowledgeBaseException() from exception
 
         retrieval_duration = time.perf_counter() - retrieval_start
+        timings["retrieval"] = retrieval_duration
         logger.info(QDRANT_SEARCH_COMPLETED_LOG, job_id, len(searchResults))
         logger.info("Qdrant retrieval completed. job_id=%s duration=%.4fs", job_id, retrieval_duration)
 
@@ -207,11 +251,12 @@ def ask_question(
             _raise_if_cancelled(cancel_event, job_id, "reranking")
             rerank_start = time.perf_counter()
             searchResults = rerank_chunks(query=query, searchResults=searchResults, job_id=job_id)
-            logger.info("Reranking step completed. job_id=%s duration=%.4fs", job_id, time.perf_counter() - rerank_start)
+            timings["rerank"] = time.perf_counter() - rerank_start
+            logger.info("Reranking step completed. job_id=%s duration=%.4fs", job_id, timings["rerank"])
 
         if not searchResults:
             logger.warning(NO_RELEVANT_CHUNKS_LOG)
-            logger.info("Query completed without relevant chunks. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+            outcome = "not_found"
             return QueryResponse(answer=ANSWER_NOT_FOUND_MESSAGE)
 
         logger.info(RETRIEVED_CHUNKS_LOG, len(searchResults))
@@ -251,14 +296,17 @@ def ask_question(
         except Exception as exception:
             logger.exception(LLM_INVOCATION_FAILED_LOG, exception)
             raise LLMResponseException() from exception
+        finally:
+            timings["llm"] = time.perf_counter() - llm_start
 
+        llm_tokens = getattr(llmResponse, "generated_tokens", None)
         logger.info(LLM_GENERATION_COMPLETED_LOG, job_id)
-        logger.info("Knowledge Base LLM generation completed. job_id=%s Response characters=%d | duration=%.4fs", job_id, len(llmResponse.content), time.perf_counter() - llm_start)
+        logger.info("Knowledge Base LLM generation completed. job_id=%s Response characters=%d | duration=%.4fs", job_id, len(llmResponse.content), timings["llm"])
         answer = llmResponse.content.strip()
 
         if ANSWER_NOT_FOUND_MESSAGE.lower() in answer.lower():
             logger.info("[%s] LLM returned the configured no-answer response.", job_id)
-            logger.info("Query completed without an answer. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+            outcome = "not_found"
             return QueryResponse(answer=ANSWER_NOT_FOUND_MESSAGE)
 
         logger.info("[%s] Answer generated successfully. Characters=%d", job_id, len(answer))
@@ -288,21 +336,29 @@ def ask_question(
         except Exception:
             logger.warning("Cache write failed. Returning generated answer without caching. job_id=%s", job_id)
 
-        logger.info("Cache write completed. job_id=%s duration=%.4fs", job_id, time.perf_counter() - cache_start)
-        logger.info("Query completed successfully. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+        timings["cache_write"] = time.perf_counter() - cache_start
+        logger.info("Cache write completed. job_id=%s duration=%.4fs", job_id, timings["cache_write"])
 
+        outcome = "answered"
         return QueryResponse.from_payload(answer=answer, payload=documentPayload)
 
     except QueryCancelledException:
-        logger.info("Query stopped after cancellation. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+        outcome = "cancelled"
         raise
     except LLMResponseException:
-        logger.info("Query failed during LLM processing. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+        outcome = "failed_llm"
         raise
     except KnowledgeBaseException:
-        logger.info("Query failed during Knowledge Base processing. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
+        outcome = "failed_knowledge_base"
         raise
     except Exception as exception:
         logger.exception(CHAT_SERVICE_FAILED_LOG, exception)
-        logger.info("Query failed unexpectedly. job_id=%s total=%.4fs", job_id, time.perf_counter() - total_start)
         raise KnowledgeBaseException(CHAT_SERVICE_ERROR_MESSAGE) from exception
+    finally:
+        _log_query_timing(
+            job_id=job_id,
+            outcome=outcome,
+            total=time.perf_counter() - total_start,
+            timings=timings,
+            llm_tokens=llm_tokens,
+        )

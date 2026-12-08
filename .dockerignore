@@ -24,4 +24,5 @@ __pycache__/
 # Docker files themselves
 Dockerfile
 docker-compose.yml
+docker-compose.override.yml
 .dockerignore

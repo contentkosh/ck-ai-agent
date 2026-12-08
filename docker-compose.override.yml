@@ -1,0 +1,19 @@
+# Development: use the code on this PC instead of the copy baked into the image.
+# Docker Compose loads this file automatically together with docker-compose.yml.
+#
+# After changing Python code:  docker compose restart api   (no build needed)
+# Still rebuild (docker compose build) after changing requirements.txt or the Dockerfile.
+services:
+  api:
+    volumes:
+      - ./api:/app/api:ro
+      - ./common:/app/common:ro
+      - ./configuration:/app/configuration:ro
+      - ./database:/app/database:ro
+      - ./db_scripts:/app/db_scripts:ro
+      - ./dto:/app/dto:ro
+      - ./exceptions:/app/exceptions:ro
+      - ./repositories:/app/repositories:ro
+      - ./services:/app/services:ro
+      - ./validators:/app/validators:ro
+      - ./main.py:/app/main.py:ro

@@ -9225,3 +9225,1200 @@ RuntimeError: boom
 2026-12-07 13:07:25,911 | INFO | Local reranker initialization started. Model=BAAI/bge-reranker-v2-m3 | Device=cuda
 2026-12-07 13:08:56,949 | INFO | FastAPI application shutdown completed
 2026-12-07 13:08:56,955 | INFO | CK AI Agent application stopped
+2026-12-08 06:53:25,303 | INFO | Initializing Qdrant client. host=qdrant port=6333
+2026-12-08 06:53:25,365 | INFO | Qdrant client initialized successfully.
+2026-12-08 06:53:29,878 | INFO | FastAPI application configured successfully
+2026-12-08 06:53:29,880 | INFO | Starting CK AI Agent application
+2026-12-08 06:53:29,882 | INFO | Server configuration: host=0.0.0.0, port=8000, reload=False
+2026-12-08 06:53:29,889 | INFO | FastAPI application startup initiated
+2026-12-08 06:53:29,893 | INFO | Model preloading started.
+2026-12-08 06:53:30,043 | INFO | Local embedding model initialization started. Model=BAAI/bge-base-en-v1.5 | Device=cuda
+2026-12-08 06:53:35,663 | INFO | [cbd5067e-cf9b-47ae-8816-da3fc68e6e76] Request started: GET /docs
+2026-12-08 06:53:35,696 | INFO | [cbd5067e-cf9b-47ae-8816-da3fc68e6e76] Request completed: GET /docs | status=200 | duration=0.032s
+2026-12-08 06:53:36,011 | INFO | [9483fba4-35cc-4728-9fe3-af13c2bb7cd3] Request started: GET /openapi.json
+2026-12-08 06:53:36,032 | INFO | [9483fba4-35cc-4728-9fe3-af13c2bb7cd3] Request completed: GET /openapi.json | status=200 | duration=0.021s
+2026-12-08 06:54:02,586 | INFO | Local embedding model initialized successfully. Model=BAAI/bge-base-en-v1.5 | Device=cuda | Dimensions=768
+2026-12-08 06:54:02,590 | INFO | Sparse embedding model initialization started. Model=Qdrant/bm25
+2026-12-08 06:54:04,580 | INFO | Sparse embedding model initialized successfully. Model=Qdrant/bm25
+2026-12-08 06:54:04,589 | INFO | Local reranker initialization started. Model=BAAI/bge-reranker-v2-m3 | Device=cuda
+2026-12-08 06:54:06,735 | INFO | [4ce20cdc-b362-4952-9e38-62a90c412b38] Request started: POST /llm/upload
+2026-12-08 06:54:08,748 | INFO | [4ce20cdc-b362-4952-9e38-62a90c412b38] Upload request received.
+2026-12-08 06:54:08,750 | INFO | [4ce20cdc-b362-4952-9e38-62a90c412b38] Upload validation started. Files=2
+2026-12-08 06:54:08,755 | INFO | [4ce20cdc-b362-4952-9e38-62a90c412b38] Upload validation completed successfully.
+2026-12-08 06:54:08,760 | INFO | [4ce20cdc-b362-4952-9e38-62a90c412b38] Document ingestion started. Files=2 | Course IDs=['ncert']
+2026-12-08 06:54:08,764 | INFO | Knowledge Base ingestion started.
+2026-12-08 06:54:08,767 | INFO | Ingestion request details. Files=2 | business_id=Mukund | course_ids=['ncert']
+2026-12-08 06:54:08,768 | INFO | Processing file: Biology_compressed.pdf
+2026-12-08 06:54:08,771 | INFO | Applying course IDs to document. File=Biology_compressed.pdf | course_ids=['ncert']
+2026-12-08 06:54:08,774 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:54:08,777 | INFO | Checking Qdrant collection: kb_mukund_hybrid | hybrid=True
+2026-12-08 06:54:08,799 | INFO | Qdrant collection does not exist. Creation started: kb_mukund_hybrid
+2026-12-08 06:54:08,963 | INFO | Qdrant collection created successfully.: kb_mukund_hybrid
+2026-12-08 06:54:09,152 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=course_id
+2026-12-08 06:54:09,343 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=document_id
+2026-12-08 06:54:09,516 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=source
+2026-12-08 06:54:09,540 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:54:09,567 | INFO | Duplicate document check started. Collection=kb_mukund_hybrid | file=Biology_compressed.pdf | courses=['ncert']
+2026-12-08 06:54:09,595 | INFO | Duplicate document check completed. file=Biology_compressed.pdf | exists=False
+2026-12-08 06:54:09,615 | INFO | PDF processing started: Biology_compressed.pdf
+2026-12-08 06:54:09,630 | INFO | Saving file: Biology_compressed.pdf
+2026-12-08 06:54:09,652 | INFO | File save started. Filename=Biology_compressed.pdf | Destination=uploads/b48423066eb543a18e74860932e6cff3_Biology_compressed.pdf
+2026-12-08 06:54:09,754 | INFO | File save completed successfully. Filename=Biology_compressed.pdf | Destination=uploads/b48423066eb543a18e74860932e6cff3_Biology_compressed.pdf
+2026-12-08 06:54:09,769 | INFO | PDF saved successfully: Biology_compressed.pdf
+2026-12-08 06:54:09,787 | INFO | PDF validation completed successfully: Biology_compressed.pdf
+2026-12-08 06:54:09,949 | INFO | PDF loaded successfully: Biology_compressed.pdf | pages=105
+2026-12-08 06:54:09,967 | INFO | Processing document: Biology_compressed.pdf
+2026-12-08 06:54:09,985 | INFO | Document ID generated. File=Biology_compressed.pdf | document_id=9ab9d11f-761d-49eb-a8a9-2e3beb29961c
+2026-12-08 06:54:10,002 | INFO | PDF text extraction started. Pages=105
+2026-12-08 06:54:10,042 | INFO | Page 1 text extracted. Characters=1365
+2026-12-08 06:54:18,876 | WARNING | Unable to read page 2: Reached maximum number of tokens per stream.
+2026-12-08 06:54:18,952 | INFO | Page 3 text extracted. Characters=2612
+2026-12-08 06:54:18,967 | INFO | Page 4 text extracted. Characters=2220
+2026-12-08 06:54:18,981 | INFO | Page 5 text extracted. Characters=2576
+2026-12-08 06:54:18,993 | INFO | Page 6 text extracted. Characters=2488
+2026-12-08 06:54:19,007 | INFO | Page 7 text extracted. Characters=2672
+2026-12-08 06:54:19,208 | INFO | Page 8 text extracted. Characters=2212
+2026-12-08 06:54:19,250 | INFO | Page 9 text extracted. Characters=2975
+2026-12-08 06:54:19,284 | INFO | Page 10 text extracted. Characters=2809
+2026-12-08 06:54:19,301 | INFO | Page 11 text extracted. Characters=2389
+2026-12-08 06:54:19,314 | INFO | Page 12 text extracted. Characters=565
+2026-12-08 06:54:19,328 | INFO | Page 13 text extracted. Characters=957
+2026-12-08 06:54:19,339 | INFO | Page 14 text extracted. Characters=1530
+2026-12-08 06:54:19,356 | INFO | Page 15 text extracted. Characters=1437
+2026-12-08 06:54:19,375 | INFO | Page 16 text extracted. Characters=2966
+2026-12-08 06:54:19,392 | INFO | Page 17 text extracted. Characters=2773
+2026-12-08 06:54:19,550 | INFO | Page 18 text extracted. Characters=1219
+2026-12-08 06:54:20,778 | INFO | Page 19 text extracted. Characters=1198
+2026-12-08 06:54:20,819 | INFO | Page 20 text extracted. Characters=2395
+2026-12-08 06:54:20,870 | INFO | Page 21 text extracted. Characters=2592
+2026-12-08 06:54:20,892 | INFO | Page 22 text extracted. Characters=2848
+2026-12-08 06:54:20,914 | INFO | Page 23 text extracted. Characters=2605
+2026-12-08 06:54:21,175 | INFO | Page 24 text extracted. Characters=1137
+2026-12-08 06:54:21,193 | INFO | Page 25 text extracted. Characters=2861
+2026-12-08 06:54:28,933 | WARNING | Unable to read page 26: Reached maximum number of tokens per stream.
+2026-12-08 06:54:29,015 | INFO | Page 27 text extracted. Characters=2353
+2026-12-08 06:54:29,033 | INFO | Page 28 text extracted. Characters=361
+2026-12-08 06:54:29,052 | INFO | Page 29 text extracted. Characters=1254
+2026-12-08 06:54:29,069 | INFO | Page 30 text extracted. Characters=2755
+2026-12-08 06:54:29,085 | INFO | Page 31 text extracted. Characters=2803
+2026-12-08 06:54:29,099 | INFO | Page 32 text extracted. Characters=1884
+2026-12-08 06:54:29,126 | INFO | Page 33 text extracted. Characters=1969
+2026-12-08 06:54:29,152 | INFO | Page 34 text extracted. Characters=2694
+2026-12-08 06:54:29,168 | INFO | Page 35 text extracted. Characters=2808
+2026-12-08 06:54:29,192 | INFO | Page 36 text extracted. Characters=2668
+2026-12-08 06:54:29,223 | INFO | Page 37 text extracted. Characters=2538
+2026-12-08 06:54:29,244 | INFO | Page 38 text extracted. Characters=2602
+2026-12-08 06:54:29,263 | INFO | Page 39 text extracted. Characters=1044
+2026-12-08 06:54:29,283 | INFO | Page 40 text extracted. Characters=1068
+2026-12-08 06:54:29,304 | INFO | Page 41 text extracted. Characters=1252
+2026-12-08 06:54:29,335 | INFO | Page 42 text extracted. Characters=1314
+2026-12-08 06:54:29,375 | INFO | Page 43 text extracted. Characters=2918
+2026-12-08 06:54:29,470 | INFO | Page 44 text extracted. Characters=2529
+2026-12-08 06:54:29,551 | INFO | Page 45 text extracted. Characters=1357
+2026-12-08 06:54:29,583 | INFO | Page 46 text extracted. Characters=2429
+2026-12-08 06:54:29,602 | INFO | Page 47 text extracted. Characters=2627
+2026-12-08 06:54:29,618 | INFO | Page 48 text extracted. Characters=2586
+2026-12-08 06:54:29,641 | INFO | Page 49 text extracted. Characters=2238
+2026-12-08 06:54:29,656 | INFO | Page 50 text extracted. Characters=2859
+2026-12-08 06:54:29,670 | INFO | Page 51 text extracted. Characters=2874
+2026-12-08 06:54:29,686 | INFO | Page 52 text extracted. Characters=2714
+2026-12-08 06:54:29,701 | INFO | Page 53 text extracted. Characters=1863
+2026-12-08 06:54:29,716 | INFO | Page 54 text extracted. Characters=2453
+2026-12-08 06:54:29,732 | INFO | Page 55 text extracted. Characters=2610
+2026-12-08 06:54:29,749 | INFO | Page 56 text extracted. Characters=1118
+2026-12-08 06:54:29,777 | INFO | Page 57 text extracted. Characters=1272
+2026-12-08 06:54:29,800 | INFO | Page 58 text extracted. Characters=2733
+2026-12-08 06:54:29,825 | INFO | Page 59 text extracted. Characters=2805
+2026-12-08 06:54:34,123 | INFO | Page 60 text extracted. Characters=1141
+2026-12-08 06:54:34,138 | INFO | Page 61 text extracted. Characters=2838
+2026-12-08 06:54:34,234 | INFO | Page 62 text extracted. Characters=1527
+2026-12-08 06:54:39,926 | INFO | Page 63 text extracted. Characters=1431
+2026-12-08 06:54:40,018 | INFO | Page 64 text extracted. Characters=834
+2026-12-08 06:54:40,074 | INFO | Page 65 text extracted. Characters=1987
+2026-12-08 06:54:40,114 | INFO | Page 66 text extracted. Characters=2709
+2026-12-08 06:54:40,153 | INFO | Page 67 text extracted. Characters=1303
+2026-12-08 06:54:40,185 | INFO | Page 68 text extracted. Characters=1358
+2026-12-08 06:54:40,205 | INFO | Page 69 text extracted. Characters=2730
+2026-12-08 06:54:47,549 | WARNING | Unable to read page 70: Reached maximum number of tokens per stream.
+2026-12-08 06:54:47,629 | INFO | Page 71 text extracted. Characters=2975
+2026-12-08 06:54:47,668 | INFO | Page 72 text extracted. Characters=2349
+2026-12-08 06:54:47,699 | INFO | Page 73 text extracted. Characters=3034
+2026-12-08 06:54:47,729 | INFO | Page 74 text extracted. Characters=2966
+2026-12-08 06:54:47,761 | INFO | Page 75 text extracted. Characters=2766
+2026-12-08 06:54:47,792 | INFO | Page 76 text extracted. Characters=2916
+2026-12-08 06:54:47,814 | INFO | Page 77 text extracted. Characters=2937
+2026-12-08 06:54:47,834 | INFO | Page 78 text extracted. Characters=2972
+2026-12-08 06:54:47,850 | INFO | Page 79 text extracted. Characters=857
+2026-12-08 06:54:47,856 | INFO | Page 80 text extracted. Characters=22
+2026-12-08 06:54:47,879 | INFO | Page 81 text extracted. Characters=883
+2026-12-08 06:54:47,890 | INFO | Page 82 text extracted. Characters=1463
+2026-12-08 06:54:47,907 | INFO | Page 83 text extracted. Characters=1387
+2026-12-08 06:54:47,922 | INFO | Page 84 text extracted. Characters=1281
+2026-12-08 06:54:52,819 | INFO | Page 85 text extracted. Characters=2516
+2026-12-08 06:54:59,578 | INFO | Page 86 text extracted. Characters=1130
+2026-12-08 06:55:00,731 | INFO | Page 87 text extracted. Characters=2235
+2026-12-08 06:55:03,653 | INFO | Page 88 text extracted. Characters=2044
+2026-12-08 06:55:07,242 | INFO | Page 89 text extracted. Characters=1662
+2026-12-08 06:55:12,889 | INFO | Page 90 text extracted. Characters=936
+2026-12-08 06:55:12,910 | INFO | Page 91 text extracted. Characters=2811
+2026-12-08 06:55:16,871 | INFO | Page 92 text extracted. Characters=2029
+2026-12-08 06:55:16,901 | INFO | Page 93 text extracted. Characters=2539
+2026-12-08 06:55:17,096 | WARNING | Unable to read page 94: Limit reached while decompressing. 22201378 bytes remaining.
+2026-12-08 06:55:17,122 | INFO | Page 95 text extracted. Characters=3171
+2026-12-08 06:55:22,936 | INFO | Page 96 text extracted. Characters=1275
+2026-12-08 06:55:22,957 | INFO | Page 97 text extracted. Characters=3023
+2026-12-08 06:55:24,620 | INFO | Page 98 text extracted. Characters=1474
+2026-12-08 06:55:24,903 | INFO | Page 99 text extracted. Characters=2462
+2026-12-08 06:55:24,924 | INFO | Page 100 text extracted. Characters=2959
+2026-12-08 06:55:25,918 | INFO | Page 101 text extracted. Characters=670
+2026-12-08 06:55:25,931 | INFO | Page 102 text extracted. Characters=2953
+2026-12-08 06:55:25,944 | INFO | Page 103 text extracted. Characters=3028
+2026-12-08 06:55:25,954 | INFO | Page 104 text extracted. Characters=2572
+2026-12-08 06:55:25,963 | INFO | Page 105 text extracted. Characters=1235
+2026-12-08 06:55:25,965 | INFO | Extracted 105 pages.
+2026-12-08 06:55:25,968 | INFO | PDF text extraction completed. Characters=212247
+2026-12-08 06:55:25,970 | INFO | Readable document text confirmed. File=Biology_compressed.pdf
+2026-12-08 06:55:25,972 | INFO | Chunking started. File=Biology_compressed.pdf | pages=105 | chunk_size=1000 | overlap=150
+2026-12-08 06:55:25,974 | INFO | Page 1 generated 2 chunks.
+2026-12-08 06:55:25,976 | INFO | Page 2 skipped because it contains no readable text.
+2026-12-08 06:55:25,979 | INFO | Page 3 generated 3 chunks.
+2026-12-08 06:55:25,981 | INFO | Page 4 generated 3 chunks.
+2026-12-08 06:55:25,982 | INFO | Page 5 generated 3 chunks.
+2026-12-08 06:55:25,983 | INFO | Page 6 generated 3 chunks.
+2026-12-08 06:55:25,984 | INFO | Page 7 generated 4 chunks.
+2026-12-08 06:55:25,986 | INFO | Page 8 generated 3 chunks.
+2026-12-08 06:55:25,987 | INFO | Page 9 generated 4 chunks.
+2026-12-08 06:55:25,989 | INFO | Page 10 generated 4 chunks.
+2026-12-08 06:55:25,991 | INFO | Page 11 generated 3 chunks.
+2026-12-08 06:55:25,992 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:25,994 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:42,981 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:42,999 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:43,012 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:43,020 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:43,028 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:43,038 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:43,081 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:43,100 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:43,119 | INFO | Page 12 generated 1 chunks.
+2026-12-08 06:55:43,135 | INFO | Page 13 generated 1 chunks.
+2026-12-08 06:55:43,147 | INFO | Page 14 generated 2 chunks.
+2026-12-08 06:55:43,156 | INFO | Page 15 generated 2 chunks.
+2026-12-08 06:55:43,171 | INFO | Page 16 generated 4 chunks.
+2026-12-08 06:55:43,182 | INFO | Page 17 generated 4 chunks.
+2026-12-08 06:55:43,197 | INFO | Page 18 generated 2 chunks.
+2026-12-08 06:55:43,211 | INFO | Page 19 generated 2 chunks.
+2026-12-08 06:55:43,225 | INFO | Page 20 generated 3 chunks.
+2026-12-08 06:55:43,239 | INFO | Page 21 generated 3 chunks.
+2026-12-08 06:55:43,257 | INFO | Page 22 generated 4 chunks.
+2026-12-08 06:55:43,269 | INFO | Page 23 generated 3 chunks.
+2026-12-08 06:55:43,298 | INFO | Page 24 generated 2 chunks.
+2026-12-08 06:55:43,311 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:43,320 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:43,573 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:43,588 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:43,595 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:43,600 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:43,605 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:43,608 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:43,643 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:43,646 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:43,650 | INFO | Page 25 generated 4 chunks.
+2026-12-08 06:55:43,653 | INFO | Page 26 skipped because it contains no readable text.
+2026-12-08 06:55:43,657 | INFO | Page 27 generated 3 chunks.
+2026-12-08 06:55:43,660 | INFO | Page 28 generated 1 chunks.
+2026-12-08 06:55:43,664 | INFO | Page 29 generated 2 chunks.
+2026-12-08 06:55:43,668 | INFO | Page 30 generated 4 chunks.
+2026-12-08 06:55:43,671 | INFO | Page 31 generated 4 chunks.
+2026-12-08 06:55:43,673 | INFO | Page 32 generated 3 chunks.
+2026-12-08 06:55:43,676 | INFO | Page 33 generated 3 chunks.
+2026-12-08 06:55:43,679 | INFO | Page 34 generated 4 chunks.
+2026-12-08 06:55:43,685 | INFO | Page 35 generated 4 chunks.
+2026-12-08 06:55:43,690 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:43,693 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:43,942 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:43,961 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:43,970 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:43,974 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:43,980 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:43,982 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:44,021 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:44,025 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:44,030 | INFO | Page 36 generated 3 chunks.
+2026-12-08 06:55:44,034 | INFO | Page 37 generated 3 chunks.
+2026-12-08 06:55:44,038 | INFO | Page 38 generated 3 chunks.
+2026-12-08 06:55:44,043 | INFO | Page 39 generated 2 chunks.
+2026-12-08 06:55:44,049 | INFO | Page 40 generated 2 chunks.
+2026-12-08 06:55:44,054 | INFO | Page 41 generated 2 chunks.
+2026-12-08 06:55:44,058 | INFO | Page 42 generated 2 chunks.
+2026-12-08 06:55:44,065 | INFO | Page 43 generated 4 chunks.
+2026-12-08 06:55:44,068 | INFO | Page 44 generated 3 chunks.
+2026-12-08 06:55:44,072 | INFO | Page 45 generated 2 chunks.
+2026-12-08 06:55:44,076 | INFO | Page 46 generated 3 chunks.
+2026-12-08 06:55:44,079 | INFO | Page 47 generated 3 chunks.
+2026-12-08 06:55:44,083 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:44,086 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:44,334 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:44,357 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:44,368 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:44,380 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:44,388 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:44,395 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:44,436 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:44,449 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:44,463 | INFO | Page 48 generated 3 chunks.
+2026-12-08 06:55:44,485 | INFO | Page 49 generated 3 chunks.
+2026-12-08 06:55:44,505 | INFO | Page 50 generated 4 chunks.
+2026-12-08 06:55:44,531 | INFO | Page 51 generated 4 chunks.
+2026-12-08 06:55:44,552 | INFO | Page 52 generated 4 chunks.
+2026-12-08 06:55:44,577 | INFO | Page 53 generated 3 chunks.
+2026-12-08 06:55:44,590 | INFO | Page 54 generated 3 chunks.
+2026-12-08 06:55:44,600 | INFO | Page 55 generated 4 chunks.
+2026-12-08 06:55:44,611 | INFO | Page 56 generated 2 chunks.
+2026-12-08 06:55:44,621 | INFO | Page 57 generated 2 chunks.
+2026-12-08 06:55:44,630 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:44,642 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:44,872 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:44,888 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:44,900 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:44,912 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:44,920 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:44,931 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:44,978 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:44,993 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:45,011 | INFO | Page 58 generated 4 chunks.
+2026-12-08 06:55:45,026 | INFO | Page 59 generated 4 chunks.
+2026-12-08 06:55:45,043 | INFO | Page 60 generated 2 chunks.
+2026-12-08 06:55:45,060 | INFO | Page 61 generated 4 chunks.
+2026-12-08 06:55:45,077 | INFO | Page 62 generated 2 chunks.
+2026-12-08 06:55:45,096 | INFO | Page 63 generated 2 chunks.
+2026-12-08 06:55:45,113 | INFO | Page 64 generated 1 chunks.
+2026-12-08 06:55:45,128 | INFO | Page 65 generated 3 chunks.
+2026-12-08 06:55:45,144 | INFO | Page 66 generated 4 chunks.
+2026-12-08 06:55:45,158 | INFO | Page 67 generated 2 chunks.
+2026-12-08 06:55:45,185 | INFO | Page 68 generated 2 chunks.
+2026-12-08 06:55:45,210 | INFO | Page 69 generated 4 chunks.
+2026-12-08 06:55:45,228 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:45,248 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:45,554 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:45,564 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:45,578 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:45,585 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:45,591 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:45,595 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:45,623 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:45,632 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:45,647 | INFO | Page 70 skipped because it contains no readable text.
+2026-12-08 06:55:45,662 | INFO | Page 71 generated 4 chunks.
+2026-12-08 06:55:45,676 | INFO | Page 72 generated 3 chunks.
+2026-12-08 06:55:45,698 | INFO | Page 73 generated 4 chunks.
+2026-12-08 06:55:45,706 | INFO | Page 74 generated 4 chunks.
+2026-12-08 06:55:45,715 | INFO | Page 75 generated 4 chunks.
+2026-12-08 06:55:45,729 | INFO | Page 76 generated 4 chunks.
+2026-12-08 06:55:45,740 | INFO | Page 77 generated 4 chunks.
+2026-12-08 06:55:45,752 | INFO | Page 78 generated 4 chunks.
+2026-12-08 06:55:45,765 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:45,781 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:46,047 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:46,060 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:46,065 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:46,069 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:46,072 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:46,078 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:46,114 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:46,118 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:46,123 | INFO | Page 79 generated 1 chunks.
+2026-12-08 06:55:46,126 | INFO | Page 80 generated 1 chunks.
+2026-12-08 06:55:46,130 | INFO | Page 81 generated 1 chunks.
+2026-12-08 06:55:46,132 | INFO | Page 82 generated 2 chunks.
+2026-12-08 06:55:46,135 | INFO | Page 83 generated 2 chunks.
+2026-12-08 06:55:46,140 | INFO | Page 84 generated 2 chunks.
+2026-12-08 06:55:46,144 | INFO | Page 85 generated 3 chunks.
+2026-12-08 06:55:46,147 | INFO | Page 86 generated 2 chunks.
+2026-12-08 06:55:46,151 | INFO | Page 87 generated 3 chunks.
+2026-12-08 06:55:46,156 | INFO | Page 88 generated 3 chunks.
+2026-12-08 06:55:46,159 | INFO | Page 89 generated 2 chunks.
+2026-12-08 06:55:46,162 | INFO | Page 90 generated 1 chunks.
+2026-12-08 06:55:46,168 | INFO | Page 91 generated 4 chunks.
+2026-12-08 06:55:46,173 | INFO | Page 92 generated 3 chunks.
+2026-12-08 06:55:46,180 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:46,189 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:46,489 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:46,508 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:46,522 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:46,530 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:46,537 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:46,541 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:46,579 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:46,594 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:46,608 | INFO | Page 93 generated 3 chunks.
+2026-12-08 06:55:46,620 | INFO | Page 94 skipped because it contains no readable text.
+2026-12-08 06:55:46,637 | INFO | Page 95 generated 4 chunks.
+2026-12-08 06:55:46,647 | INFO | Page 96 generated 2 chunks.
+2026-12-08 06:55:46,653 | INFO | Page 97 generated 4 chunks.
+2026-12-08 06:55:46,661 | INFO | Page 98 generated 2 chunks.
+2026-12-08 06:55:46,666 | INFO | Page 99 generated 3 chunks.
+2026-12-08 06:55:46,669 | INFO | Page 100 generated 4 chunks.
+2026-12-08 06:55:46,681 | INFO | Page 101 generated 1 chunks.
+2026-12-08 06:55:46,693 | INFO | Page 102 generated 4 chunks.
+2026-12-08 06:55:46,704 | INFO | Page 103 generated 4 chunks.
+2026-12-08 06:55:46,709 | INFO | Page 104 generated 3 chunks.
+2026-12-08 06:55:46,714 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:46,718 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:46,986 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:47,005 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=32
+2026-12-08 06:55:47,014 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:47,030 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:47,043 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:47,053 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:47,088 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:47,096 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=32
+2026-12-08 06:55:47,110 | INFO | Page 105 generated 2 chunks.
+2026-12-08 06:55:47,117 | INFO | Embedding batch started. File=Biology_compressed.pdf | chunks=4
+2026-12-08 06:55:47,126 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=4 | Batch size=32 | Device=cuda
+2026-12-08 06:55:47,181 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=4 | Dimensions=768
+2026-12-08 06:55:47,187 | INFO | Embedding batch generated successfully. File=Biology_compressed.pdf | chunks=4
+2026-12-08 06:55:47,193 | INFO | Qdrant vector insertion started. File=Biology_compressed.pdf | vectors=4
+2026-12-08 06:55:47,199 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:47,204 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:47,208 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=4
+2026-12-08 06:55:47,229 | INFO | Inserted 4 vectors.
+2026-12-08 06:55:47,243 | INFO | Qdrant vector insertion completed. File=Biology_compressed.pdf | vectors=4
+2026-12-08 06:55:47,260 | INFO | Generated 292 vectors.
+2026-12-08 06:55:47,279 | INFO | Chunking and vector generation completed. File=Biology_compressed.pdf | chunks=292
+2026-12-08 06:55:47,291 | INFO | Processed Biology_compressed.pdf (292 chunks).
+2026-12-08 06:55:47,300 | INFO | Successfully processed 'Biology_compressed.pdf'.
+2026-12-08 06:55:47,312 | INFO | PDF stream closed: Biology_compressed.pdf
+2026-12-08 06:55:47,321 | INFO | Temporary file cleanup started: uploads/b48423066eb543a18e74860932e6cff3_Biology_compressed.pdf
+2026-12-08 06:55:47,339 | INFO | Temporary file deleted successfully: uploads/b48423066eb543a18e74860932e6cff3_Biology_compressed.pdf
+2026-12-08 06:55:47,350 | INFO | Temporary upload file deleted: Biology_compressed.pdf
+2026-12-08 06:55:47,363 | INFO | Processing file: History_compressed.pdf
+2026-12-08 06:55:47,373 | INFO | Applying course IDs to document. File=History_compressed.pdf | course_ids=['ncert']
+2026-12-08 06:55:47,382 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:47,393 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:47,402 | INFO | Duplicate document check started. Collection=kb_mukund_hybrid | file=History_compressed.pdf | courses=['ncert']
+2026-12-08 06:55:47,415 | INFO | Duplicate document check completed. file=History_compressed.pdf | exists=False
+2026-12-08 06:55:47,419 | INFO | PDF processing started: History_compressed.pdf
+2026-12-08 06:55:47,423 | INFO | Saving file: History_compressed.pdf
+2026-12-08 06:55:47,430 | INFO | File save started. Filename=History_compressed.pdf | Destination=uploads/a3b1bb2a61e14717956a2ff1a51d9587_History_compressed.pdf
+2026-12-08 06:55:47,447 | INFO | File save completed successfully. Filename=History_compressed.pdf | Destination=uploads/a3b1bb2a61e14717956a2ff1a51d9587_History_compressed.pdf
+2026-12-08 06:55:47,450 | INFO | PDF saved successfully: History_compressed.pdf
+2026-12-08 06:55:47,454 | INFO | PDF validation completed successfully: History_compressed.pdf
+2026-12-08 06:55:47,499 | INFO | PDF loaded successfully: History_compressed.pdf | pages=115
+2026-12-08 06:55:47,505 | INFO | Processing document: History_compressed.pdf
+2026-12-08 06:55:47,517 | INFO | Document ID generated. File=History_compressed.pdf | document_id=ef9c67aa-f124-4054-b68a-6e4b6b711361
+2026-12-08 06:55:47,524 | INFO | PDF text extraction started. Pages=115
+2026-12-08 06:55:47,560 | INFO | Page 1 text extracted. Characters=1866
+2026-12-08 06:55:47,614 | INFO | Page 2 text extracted. Characters=2377
+2026-12-08 06:55:47,645 | INFO | Page 3 text extracted. Characters=2040
+2026-12-08 06:55:47,676 | INFO | Page 4 text extracted. Characters=1959
+2026-12-08 06:55:47,703 | INFO | Page 5 text extracted. Characters=527
+2026-12-08 06:55:47,736 | INFO | Page 6 text extracted. Characters=2566
+2026-12-08 06:55:47,778 | INFO | Page 7 text extracted. Characters=2189
+2026-12-08 06:55:47,810 | INFO | Page 8 text extracted. Characters=1348
+2026-12-08 06:55:47,833 | INFO | Page 9 text extracted. Characters=2226
+2026-12-08 06:55:47,858 | INFO | Page 10 text extracted. Characters=1955
+2026-12-08 06:55:47,879 | INFO | Page 11 text extracted. Characters=2000
+2026-12-08 06:55:47,898 | INFO | Page 12 text extracted. Characters=1982
+2026-12-08 06:55:47,915 | INFO | Page 13 text extracted. Characters=1165
+2026-12-08 06:55:47,935 | INFO | Page 14 text extracted. Characters=1343
+2026-12-08 06:55:47,981 | INFO | Page 15 text extracted. Characters=1982
+2026-12-08 06:55:48,001 | INFO | Page 16 text extracted. Characters=2175
+2026-12-08 06:55:48,018 | INFO | Page 17 text extracted. Characters=2078
+2026-12-08 06:55:48,047 | INFO | Page 18 text extracted. Characters=4655
+2026-12-08 06:55:48,074 | INFO | Page 19 text extracted. Characters=2401
+2026-12-08 06:55:48,093 | INFO | Page 20 text extracted. Characters=2718
+2026-12-08 06:55:48,116 | INFO | Page 21 text extracted. Characters=3298
+2026-12-08 06:55:48,129 | INFO | Page 22 text extracted. Characters=2197
+2026-12-08 06:55:48,152 | INFO | Page 23 text extracted. Characters=2458
+2026-12-08 06:55:48,179 | INFO | Page 24 text extracted. Characters=1918
+2026-12-08 06:55:48,205 | INFO | Page 25 text extracted. Characters=1346
+2026-12-08 06:55:48,219 | INFO | Page 26 text extracted. Characters=776
+2026-12-08 06:55:48,240 | INFO | Page 27 text extracted. Characters=1436
+2026-12-08 06:55:48,271 | INFO | Page 28 text extracted. Characters=2223
+2026-12-08 06:55:48,328 | INFO | Page 29 text extracted. Characters=3331
+2026-12-08 06:55:48,385 | INFO | Page 30 text extracted. Characters=1351
+2026-12-08 06:55:48,413 | INFO | Page 31 text extracted. Characters=1479
+2026-12-08 06:55:48,441 | INFO | Page 32 text extracted. Characters=2590
+2026-12-08 06:55:48,466 | INFO | Page 33 text extracted. Characters=1213
+2026-12-08 06:55:48,491 | INFO | Page 34 text extracted. Characters=3104
+2026-12-08 06:55:48,517 | INFO | Page 35 text extracted. Characters=2920
+2026-12-08 06:55:48,546 | INFO | Page 36 text extracted. Characters=2510
+2026-12-08 06:55:48,564 | INFO | Page 37 text extracted. Characters=1455
+2026-12-08 06:55:48,587 | INFO | Page 38 text extracted. Characters=3330
+2026-12-08 06:55:48,604 | INFO | Page 39 text extracted. Characters=2807
+2026-12-08 06:55:48,624 | INFO | Page 40 text extracted. Characters=3494
+2026-12-08 06:55:48,643 | INFO | Page 41 text extracted. Characters=2263
+2026-12-08 06:55:48,664 | INFO | Page 42 text extracted. Characters=2020
+2026-12-08 06:55:48,681 | INFO | Page 43 text extracted. Characters=1237
+2026-12-08 06:55:48,717 | INFO | Page 44 text extracted. Characters=3429
+2026-12-08 06:55:48,738 | INFO | Page 45 text extracted. Characters=2219
+2026-12-08 06:55:48,755 | INFO | Page 46 text extracted. Characters=1310
+2026-12-08 06:55:48,775 | INFO | Page 47 text extracted. Characters=2434
+2026-12-08 06:55:48,790 | INFO | Page 48 text extracted. Characters=3068
+2026-12-08 06:55:48,799 | INFO | Page 49 text extracted. Characters=1250
+2026-12-08 06:55:48,815 | INFO | Page 50 text extracted. Characters=1407
+2026-12-08 06:55:48,830 | INFO | Page 51 text extracted. Characters=1114
+2026-12-08 06:55:48,845 | INFO | Page 52 text extracted. Characters=2476
+2026-12-08 06:55:48,869 | INFO | Page 53 text extracted. Characters=2086
+2026-12-08 06:55:48,890 | INFO | Page 54 text extracted. Characters=2502
+2026-12-08 06:55:48,904 | INFO | Page 55 text extracted. Characters=2511
+2026-12-08 06:55:48,933 | INFO | Page 56 text extracted. Characters=1548
+2026-12-08 06:55:48,953 | INFO | Page 57 text extracted. Characters=2682
+2026-12-08 06:55:48,982 | INFO | Page 58 text extracted. Characters=3130
+2026-12-08 06:55:49,001 | INFO | Page 59 text extracted. Characters=1290
+2026-12-08 06:55:49,022 | INFO | Page 60 text extracted. Characters=2633
+2026-12-08 06:55:49,044 | INFO | Page 61 text extracted. Characters=2180
+2026-12-08 06:55:49,066 | INFO | Page 62 text extracted. Characters=2365
+2026-12-08 06:55:49,085 | INFO | Page 63 text extracted. Characters=2281
+2026-12-08 06:55:49,110 | INFO | Page 64 text extracted. Characters=2680
+2026-12-08 06:55:49,130 | INFO | Page 65 text extracted. Characters=2106
+2026-12-08 06:55:49,144 | INFO | Page 66 text extracted. Characters=1610
+2026-12-08 06:55:49,170 | INFO | Page 67 text extracted. Characters=2138
+2026-12-08 06:55:49,193 | INFO | Page 68 text extracted. Characters=2778
+2026-12-08 06:55:49,214 | INFO | Page 69 text extracted. Characters=1880
+2026-12-08 06:55:49,234 | INFO | Page 70 text extracted. Characters=2236
+2026-12-08 06:55:49,263 | INFO | Page 71 text extracted. Characters=1479
+2026-12-08 06:55:49,282 | INFO | Page 72 text extracted. Characters=2142
+2026-12-08 06:55:49,298 | INFO | Page 73 text extracted. Characters=1811
+2026-12-08 06:55:49,312 | INFO | Page 74 text extracted. Characters=1177
+2026-12-08 06:55:49,327 | INFO | Page 75 text extracted. Characters=2229
+2026-12-08 06:55:49,350 | INFO | Page 76 text extracted. Characters=2226
+2026-12-08 06:55:49,364 | INFO | Page 77 text extracted. Characters=2129
+2026-12-08 06:55:49,382 | INFO | Page 78 text extracted. Characters=2390
+2026-12-08 06:55:49,398 | INFO | Page 79 text extracted. Characters=1132
+2026-12-08 06:55:49,410 | INFO | Page 80 text extracted. Characters=1802
+2026-12-08 06:55:49,428 | INFO | Page 81 text extracted. Characters=1816
+2026-12-08 06:55:49,452 | INFO | Page 82 text extracted. Characters=2128
+2026-12-08 06:55:49,474 | INFO | Page 83 text extracted. Characters=2128
+2026-12-08 06:55:49,492 | INFO | Page 84 text extracted. Characters=1831
+2026-12-08 06:55:49,518 | INFO | Page 85 text extracted. Characters=2990
+2026-12-08 06:55:49,536 | INFO | Page 86 text extracted. Characters=2082
+2026-12-08 06:55:49,558 | INFO | Page 87 text extracted. Characters=2059
+2026-12-08 06:55:49,583 | INFO | Page 88 text extracted. Characters=1957
+2026-12-08 06:55:49,612 | INFO | Page 89 text extracted. Characters=2439
+2026-12-08 06:55:49,633 | INFO | Page 90 text extracted. Characters=1775
+2026-12-08 06:55:49,651 | INFO | Page 91 text extracted. Characters=1296
+2026-12-08 06:55:49,669 | INFO | Page 92 text extracted. Characters=1959
+2026-12-08 06:55:49,684 | INFO | Page 93 text extracted. Characters=2220
+2026-12-08 06:55:49,710 | INFO | Page 94 text extracted. Characters=1394
+2026-12-08 06:55:49,734 | INFO | Page 95 text extracted. Characters=1726
+2026-12-08 06:55:49,752 | INFO | Page 96 text extracted. Characters=1116
+2026-12-08 06:55:49,785 | INFO | Page 97 text extracted. Characters=2868
+2026-12-08 06:55:49,804 | INFO | Page 98 text extracted. Characters=1378
+2026-12-08 06:55:49,825 | INFO | Page 99 text extracted. Characters=1946
+2026-12-08 06:55:49,839 | INFO | Page 100 text extracted. Characters=2041
+2026-12-08 06:55:49,856 | INFO | Page 101 text extracted. Characters=1121
+2026-12-08 06:55:49,868 | INFO | Page 102 text extracted. Characters=1742
+2026-12-08 06:55:49,882 | INFO | Page 103 text extracted. Characters=1193
+2026-12-08 06:55:49,902 | INFO | Page 104 text extracted. Characters=2049
+2026-12-08 06:55:49,922 | INFO | Page 105 text extracted. Characters=1823
+2026-12-08 06:55:49,939 | INFO | Page 106 text extracted. Characters=1470
+2026-12-08 06:55:49,954 | INFO | Page 107 text extracted. Characters=768
+2026-12-08 06:55:49,968 | INFO | Page 108 text extracted. Characters=1553
+2026-12-08 06:55:49,986 | INFO | Page 109 text extracted. Characters=1744
+2026-12-08 06:55:50,004 | INFO | Page 110 text extracted. Characters=1052
+2026-12-08 06:55:50,021 | INFO | Page 111 text extracted. Characters=1395
+2026-12-08 06:55:50,034 | INFO | Page 112 text extracted. Characters=1044
+2026-12-08 06:55:50,047 | INFO | Page 113 text extracted. Characters=635
+2026-12-08 06:55:50,064 | INFO | Page 114 text extracted. Characters=1697
+2026-12-08 06:55:50,081 | INFO | Page 115 text extracted. Characters=1167
+2026-12-08 06:55:50,099 | INFO | Extracted 115 pages.
+2026-12-08 06:55:50,120 | INFO | PDF text extraction completed. Characters=229884
+2026-12-08 06:55:50,134 | INFO | Readable document text confirmed. File=History_compressed.pdf
+2026-12-08 06:55:50,148 | INFO | Chunking started. File=History_compressed.pdf | pages=115 | chunk_size=1000 | overlap=150
+2026-12-08 06:55:50,164 | INFO | Page 1 generated 3 chunks.
+2026-12-08 06:55:50,180 | INFO | Page 2 generated 3 chunks.
+2026-12-08 06:55:50,203 | INFO | Page 3 generated 3 chunks.
+2026-12-08 06:55:50,233 | INFO | Page 4 generated 3 chunks.
+2026-12-08 06:55:50,258 | INFO | Page 5 generated 1 chunks.
+2026-12-08 06:55:50,282 | INFO | Page 6 generated 3 chunks.
+2026-12-08 06:55:50,291 | INFO | Page 7 generated 3 chunks.
+2026-12-08 06:55:50,302 | INFO | Page 8 generated 2 chunks.
+2026-12-08 06:55:50,312 | INFO | Page 9 generated 3 chunks.
+2026-12-08 06:55:50,321 | INFO | Page 10 generated 3 chunks.
+2026-12-08 06:55:50,325 | INFO | Page 11 generated 3 chunks.
+2026-12-08 06:55:50,330 | INFO | Page 12 generated 3 chunks.
+2026-12-08 06:55:50,337 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:50,342 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:50,595 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:50,611 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:50,615 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:50,619 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:50,624 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:50,627 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:50,674 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:50,681 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:50,688 | INFO | Page 13 generated 2 chunks.
+2026-12-08 06:55:50,692 | INFO | Page 14 generated 2 chunks.
+2026-12-08 06:55:50,697 | INFO | Page 15 generated 3 chunks.
+2026-12-08 06:55:50,708 | INFO | Page 16 generated 3 chunks.
+2026-12-08 06:55:50,714 | INFO | Page 17 generated 3 chunks.
+2026-12-08 06:55:50,721 | INFO | Page 18 generated 6 chunks.
+2026-12-08 06:55:50,733 | INFO | Page 19 generated 3 chunks.
+2026-12-08 06:55:50,740 | INFO | Page 20 generated 3 chunks.
+2026-12-08 06:55:50,746 | INFO | Page 21 generated 4 chunks.
+2026-12-08 06:55:50,754 | INFO | Page 22 generated 3 chunks.
+2026-12-08 06:55:50,762 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:50,768 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:51,042 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:51,056 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:51,067 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:51,069 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:51,070 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:51,072 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:51,108 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:51,111 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:51,115 | INFO | Page 23 generated 3 chunks.
+2026-12-08 06:55:51,117 | INFO | Page 24 generated 3 chunks.
+2026-12-08 06:55:51,121 | INFO | Page 25 generated 2 chunks.
+2026-12-08 06:55:51,123 | INFO | Page 26 generated 1 chunks.
+2026-12-08 06:55:51,126 | INFO | Page 27 generated 2 chunks.
+2026-12-08 06:55:51,130 | INFO | Page 28 generated 3 chunks.
+2026-12-08 06:55:51,133 | INFO | Page 29 generated 4 chunks.
+2026-12-08 06:55:51,137 | INFO | Page 30 generated 2 chunks.
+2026-12-08 06:55:51,142 | INFO | Page 31 generated 2 chunks.
+2026-12-08 06:55:51,146 | INFO | Page 32 generated 3 chunks.
+2026-12-08 06:55:51,154 | INFO | Page 33 generated 2 chunks.
+2026-12-08 06:55:51,162 | INFO | Page 34 generated 4 chunks.
+2026-12-08 06:55:51,170 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:51,176 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:51,441 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:51,471 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:51,483 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:51,497 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:51,509 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:51,524 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:51,578 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:51,600 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:51,625 | INFO | Page 35 generated 4 chunks.
+2026-12-08 06:55:51,643 | INFO | Page 36 generated 3 chunks.
+2026-12-08 06:55:51,657 | INFO | Page 37 generated 2 chunks.
+2026-12-08 06:55:51,669 | INFO | Page 38 generated 4 chunks.
+2026-12-08 06:55:51,675 | INFO | Page 39 generated 4 chunks.
+2026-12-08 06:55:51,682 | INFO | Page 40 generated 4 chunks.
+2026-12-08 06:55:51,690 | INFO | Page 41 generated 3 chunks.
+2026-12-08 06:55:51,697 | INFO | Page 42 generated 3 chunks.
+2026-12-08 06:55:51,706 | INFO | Page 43 generated 2 chunks.
+2026-12-08 06:55:51,715 | INFO | Page 44 generated 4 chunks.
+2026-12-08 06:55:51,723 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:51,730 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:51,977 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:52,002 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:52,007 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:52,016 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:52,024 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:52,032 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:52,079 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:52,089 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:52,096 | INFO | Page 45 generated 3 chunks.
+2026-12-08 06:55:52,103 | INFO | Page 46 generated 2 chunks.
+2026-12-08 06:55:52,108 | INFO | Page 47 generated 3 chunks.
+2026-12-08 06:55:52,113 | INFO | Page 48 generated 4 chunks.
+2026-12-08 06:55:52,121 | INFO | Page 49 generated 2 chunks.
+2026-12-08 06:55:52,129 | INFO | Page 50 generated 2 chunks.
+2026-12-08 06:55:52,133 | INFO | Page 51 generated 2 chunks.
+2026-12-08 06:55:52,143 | INFO | Page 52 generated 3 chunks.
+2026-12-08 06:55:52,148 | INFO | Page 53 generated 3 chunks.
+2026-12-08 06:55:52,153 | INFO | Page 54 generated 3 chunks.
+2026-12-08 06:55:52,157 | INFO | Page 55 generated 3 chunks.
+2026-12-08 06:55:52,160 | INFO | Page 56 generated 2 chunks.
+2026-12-08 06:55:52,162 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:52,166 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:52,442 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:52,454 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:52,461 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:52,465 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:52,471 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:52,475 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:52,509 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:52,516 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:52,524 | INFO | Page 57 generated 3 chunks.
+2026-12-08 06:55:52,531 | INFO | Page 58 generated 4 chunks.
+2026-12-08 06:55:52,538 | INFO | Page 59 generated 2 chunks.
+2026-12-08 06:55:52,543 | INFO | Page 60 generated 3 chunks.
+2026-12-08 06:55:52,546 | INFO | Page 61 generated 3 chunks.
+2026-12-08 06:55:52,550 | INFO | Page 62 generated 3 chunks.
+2026-12-08 06:55:52,552 | INFO | Page 63 generated 3 chunks.
+2026-12-08 06:55:52,555 | INFO | Page 64 generated 3 chunks.
+2026-12-08 06:55:52,559 | INFO | Page 65 generated 3 chunks.
+2026-12-08 06:55:52,562 | INFO | Page 66 generated 2 chunks.
+2026-12-08 06:55:52,566 | INFO | Page 67 generated 3 chunks.
+2026-12-08 06:55:52,569 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:52,574 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:52,882 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:52,906 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:52,912 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:52,915 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:52,920 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:52,925 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:52,958 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:52,960 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:52,964 | INFO | Page 68 generated 4 chunks.
+2026-12-08 06:55:52,968 | INFO | Page 69 generated 3 chunks.
+2026-12-08 06:55:52,971 | INFO | Page 70 generated 3 chunks.
+2026-12-08 06:55:52,975 | INFO | Page 71 generated 2 chunks.
+2026-12-08 06:55:52,978 | INFO | Page 72 generated 3 chunks.
+2026-12-08 06:55:52,982 | INFO | Page 73 generated 2 chunks.
+2026-12-08 06:55:52,986 | INFO | Page 74 generated 2 chunks.
+2026-12-08 06:55:52,992 | INFO | Page 75 generated 3 chunks.
+2026-12-08 06:55:52,998 | INFO | Page 76 generated 3 chunks.
+2026-12-08 06:55:53,009 | INFO | Page 77 generated 3 chunks.
+2026-12-08 06:55:53,020 | INFO | Page 78 generated 3 chunks.
+2026-12-08 06:55:53,028 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:53,040 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:53,316 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:53,331 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:53,344 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:53,356 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:53,363 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:53,368 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:53,407 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:53,417 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:53,427 | INFO | Page 79 generated 2 chunks.
+2026-12-08 06:55:53,441 | INFO | Page 80 generated 2 chunks.
+2026-12-08 06:55:53,455 | INFO | Page 81 generated 2 chunks.
+2026-12-08 06:55:53,469 | INFO | Page 82 generated 3 chunks.
+2026-12-08 06:55:53,477 | INFO | Page 83 generated 3 chunks.
+2026-12-08 06:55:53,486 | INFO | Page 84 generated 3 chunks.
+2026-12-08 06:55:53,494 | INFO | Page 85 generated 4 chunks.
+2026-12-08 06:55:53,504 | INFO | Page 86 generated 3 chunks.
+2026-12-08 06:55:53,510 | INFO | Page 87 generated 3 chunks.
+2026-12-08 06:55:53,518 | INFO | Page 88 generated 3 chunks.
+2026-12-08 06:55:53,522 | INFO | Page 89 generated 3 chunks.
+2026-12-08 06:55:53,525 | INFO | Page 90 generated 2 chunks.
+2026-12-08 06:55:53,530 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:53,534 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:53,813 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:53,827 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:53,831 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:53,835 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:53,838 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:53,841 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:53,876 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:53,878 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:53,881 | INFO | Page 91 generated 2 chunks.
+2026-12-08 06:55:53,884 | INFO | Page 92 generated 3 chunks.
+2026-12-08 06:55:53,887 | INFO | Page 93 generated 3 chunks.
+2026-12-08 06:55:53,890 | INFO | Page 94 generated 2 chunks.
+2026-12-08 06:55:53,892 | INFO | Page 95 generated 2 chunks.
+2026-12-08 06:55:53,894 | INFO | Page 96 generated 2 chunks.
+2026-12-08 06:55:53,897 | INFO | Page 97 generated 4 chunks.
+2026-12-08 06:55:53,901 | INFO | Page 98 generated 2 chunks.
+2026-12-08 06:55:53,905 | INFO | Page 99 generated 3 chunks.
+2026-12-08 06:55:53,910 | INFO | Page 100 generated 3 chunks.
+2026-12-08 06:55:53,919 | INFO | Page 101 generated 2 chunks.
+2026-12-08 06:55:53,925 | INFO | Page 102 generated 2 chunks.
+2026-12-08 06:55:53,930 | INFO | Page 103 generated 2 chunks.
+2026-12-08 06:55:53,940 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:53,947 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Batch size=32 | Device=cuda
+2026-12-08 06:55:54,225 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=32 | Dimensions=768
+2026-12-08 06:55:54,238 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=32
+2026-12-08 06:55:54,246 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:54,250 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:54,252 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:54,256 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=32
+2026-12-08 06:55:54,290 | INFO | Inserted 32 vectors.
+2026-12-08 06:55:54,293 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=32
+2026-12-08 06:55:54,297 | INFO | Page 104 generated 3 chunks.
+2026-12-08 06:55:54,300 | INFO | Page 105 generated 2 chunks.
+2026-12-08 06:55:54,304 | INFO | Page 106 generated 2 chunks.
+2026-12-08 06:55:54,308 | INFO | Page 107 generated 1 chunks.
+2026-12-08 06:55:54,311 | INFO | Page 108 generated 2 chunks.
+2026-12-08 06:55:54,316 | INFO | Page 109 generated 2 chunks.
+2026-12-08 06:55:54,318 | INFO | Page 110 generated 2 chunks.
+2026-12-08 06:55:54,322 | INFO | Page 111 generated 2 chunks.
+2026-12-08 06:55:54,324 | INFO | Page 112 generated 2 chunks.
+2026-12-08 06:55:54,327 | INFO | Page 113 generated 1 chunks.
+2026-12-08 06:55:54,332 | INFO | Page 114 generated 2 chunks.
+2026-12-08 06:55:54,337 | INFO | Page 115 generated 2 chunks.
+2026-12-08 06:55:54,340 | INFO | Embedding batch started. File=History_compressed.pdf | chunks=24
+2026-12-08 06:55:54,347 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=24 | Batch size=32 | Device=cuda
+2026-12-08 06:55:54,680 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=24 | Dimensions=768
+2026-12-08 06:55:54,696 | INFO | Embedding batch generated successfully. File=History_compressed.pdf | chunks=24
+2026-12-08 06:55:54,701 | INFO | Qdrant vector insertion started. File=History_compressed.pdf | vectors=24
+2026-12-08 06:55:54,704 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 06:55:54,707 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 06:55:54,713 | INFO | Qdrant vector insertion started. Collection=kb_mukund_hybrid | points=24
+2026-12-08 06:55:54,744 | INFO | Inserted 24 vectors.
+2026-12-08 06:55:54,747 | INFO | Qdrant vector insertion completed. File=History_compressed.pdf | vectors=24
+2026-12-08 06:55:54,753 | INFO | Generated 312 vectors.
+2026-12-08 06:55:54,758 | INFO | Chunking and vector generation completed. File=History_compressed.pdf | chunks=312
+2026-12-08 06:55:54,765 | INFO | Processed History_compressed.pdf (312 chunks).
+2026-12-08 06:55:54,776 | INFO | Successfully processed 'History_compressed.pdf'.
+2026-12-08 06:55:54,783 | INFO | PDF stream closed: History_compressed.pdf
+2026-12-08 06:55:54,790 | INFO | Temporary file cleanup started: uploads/a3b1bb2a61e14717956a2ff1a51d9587_History_compressed.pdf
+2026-12-08 06:55:54,802 | INFO | Temporary file deleted successfully: uploads/a3b1bb2a61e14717956a2ff1a51d9587_History_compressed.pdf
+2026-12-08 06:55:54,814 | INFO | Temporary upload file deleted: History_compressed.pdf
+2026-12-08 06:55:54,825 | INFO | Cache invalidation started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 06:55:54,836 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 06:55:54,844 | INFO | Checking Qdrant collection: cache_mukund_bge | hybrid=False
+2026-12-08 06:55:54,852 | INFO | Qdrant collection does not exist. Creation started: cache_mukund_bge
+2026-12-08 06:55:54,976 | INFO | Qdrant collection created successfully.: cache_mukund_bge
+2026-12-08 06:55:55,162 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=course_id
+2026-12-08 06:55:55,341 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=course_key
+2026-12-08 06:55:55,520 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=document_id
+2026-12-08 06:55:55,703 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=document_ids
+2026-12-08 06:55:55,728 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 06:55:55,749 | INFO | Course cache deletion started. Collection=cache_mukund_bge | courses=['ncert']
+2026-12-08 06:55:55,778 | INFO | Course cache entries deleted successfully. Courses=['ncert']
+2026-12-08 06:55:55,800 | INFO | Cache invalidation completed. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 06:55:55,819 | INFO | Knowledge Base ingestion response: {'status': 'success', 'message': 'All documents got in successfully.', 'documents_processed': 2, 'documents_failed': 0, 'chunks_inserted': 604, 'documents': [{'document_id': '9ab9d11f-761d-49eb-a8a9-2e3beb29961c', 'source': 'Biology_compressed.pdf'}, {'document_id': 'ef9c67aa-f124-4054-b68a-6e4b6b711361', 'source': 'History_compressed.pdf'}], 'errors': []}
+2026-12-08 06:55:55,842 | INFO | [4ce20cdc-b362-4952-9e38-62a90c412b38] Upload response: {'status': 'success', 'message': 'All documents got in successfully.', 'documents_processed': 2, 'documents_failed': 0, 'chunks_inserted': 604, 'documents': [{'document_id': '9ab9d11f-761d-49eb-a8a9-2e3beb29961c', 'source': 'Biology_compressed.pdf'}, {'document_id': 'ef9c67aa-f124-4054-b68a-6e4b6b711361', 'source': 'History_compressed.pdf'}], 'errors': []}
+2026-12-08 06:55:55,861 | INFO | [4ce20cdc-b362-4952-9e38-62a90c412b38] Request completed: POST /llm/upload | status=200 | duration=109.140s
+2026-12-08 06:56:21,107 | INFO | Local reranker initialized successfully. Model=BAAI/bge-reranker-v2-m3 | Device=cuda
+2026-12-08 06:56:21,108 | INFO | Local LLM initialization started. Model=LFM2-2.6B | device=cuda
+2026-12-08 06:56:21,131 | INFO | Loading tokenizer for local LLM 'LFM2-2.6B'.
+2026-12-08 06:56:21,645 | INFO | Tokenizer loaded successfully.
+2026-12-08 06:56:21,648 | INFO | Loading local LLM model 'LFM2-2.6B'.
+2026-12-08 06:57:37,501 | INFO | FastAPI application shutdown completed
+2026-12-08 06:57:37,504 | INFO | CK AI Agent application stopped
+2026-12-08 07:01:54,849 | INFO | Initializing Qdrant client. host=qdrant port=6333
+2026-12-08 07:01:54,917 | INFO | Qdrant client initialized successfully.
+2026-12-08 07:02:02,315 | INFO | FastAPI application configured successfully
+2026-12-08 07:02:02,318 | INFO | Starting CK AI Agent application
+2026-12-08 07:02:02,319 | INFO | Server configuration: host=0.0.0.0, port=8000, reload=False
+2026-12-08 07:02:02,327 | INFO | FastAPI application startup initiated
+2026-12-08 07:02:02,331 | INFO | Model preloading started.
+2026-12-08 07:02:02,516 | INFO | Local embedding model initialization started. Model=BAAI/bge-base-en-v1.5 | Device=cuda
+2026-12-08 07:02:04,231 | INFO | [104370d1-5fdf-4a2f-87d9-98a5feabed59] Request started: GET /docs
+2026-12-08 07:02:04,233 | INFO | [104370d1-5fdf-4a2f-87d9-98a5feabed59] Request completed: GET /docs | status=200 | duration=0.002s
+2026-12-08 07:02:04,682 | INFO | [345a23c9-0c41-4797-a457-e156501d0908] Request started: GET /openapi.json
+2026-12-08 07:02:04,699 | INFO | [345a23c9-0c41-4797-a457-e156501d0908] Request completed: GET /openapi.json | status=200 | duration=0.017s
+2026-12-08 07:02:04,813 | INFO | [f912ee2d-a9be-4bfc-828e-f135c0ab74e6] Request started: GET /docs
+2026-12-08 07:02:04,815 | INFO | [f912ee2d-a9be-4bfc-828e-f135c0ab74e6] Request completed: GET /docs | status=200 | duration=0.003s
+2026-12-08 07:02:04,925 | INFO | [bc98b050-6d3a-4b0c-9184-f0075eb9aad4] Request started: GET /openapi.json
+2026-12-08 07:02:04,929 | INFO | [bc98b050-6d3a-4b0c-9184-f0075eb9aad4] Request completed: GET /openapi.json | status=200 | duration=0.004s
+2026-12-08 07:02:07,205 | INFO | Local embedding model initialized successfully. Model=BAAI/bge-base-en-v1.5 | Device=cuda | Dimensions=768
+2026-12-08 07:02:07,208 | INFO | Sparse embedding model initialization started. Model=Qdrant/bm25
+2026-12-08 07:02:07,381 | INFO | Sparse embedding model initialized successfully. Model=Qdrant/bm25
+2026-12-08 07:02:07,384 | INFO | Local reranker initialization started. Model=BAAI/bge-reranker-v2-m3 | Device=cuda
+2026-12-08 07:02:10,344 | INFO | Local reranker initialized successfully. Model=BAAI/bge-reranker-v2-m3 | Device=cuda
+2026-12-08 07:02:10,347 | INFO | Local LLM initialization started. Model=LFM2-2.6B | device=cuda
+2026-12-08 07:02:10,356 | INFO | Loading tokenizer for local LLM 'LFM2-2.6B'.
+2026-12-08 07:02:10,708 | INFO | Tokenizer loaded successfully.
+2026-12-08 07:02:10,710 | INFO | Loading local LLM model 'LFM2-2.6B'.
+2026-12-08 07:02:17,628 | INFO | [7c3cef36-2c98-47ad-bf2a-75b50c13a356] Request started: GET /llm/files
+2026-12-08 07:02:17,636 | INFO | [7c3cef36-2c98-47ad-bf2a-75b50c13a356] Fetching uploaded documents.
+2026-12-08 07:02:17,639 | INFO | [7c3cef36-2c98-47ad-bf2a-75b50c13a356] Uploaded document retrieval started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:02:17,646 | INFO | Fetching uploaded documents started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:02:17,652 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 07:02:17,657 | INFO | Checking Qdrant collection: kb_mukund_hybrid | hybrid=True
+2026-12-08 07:02:17,714 | INFO | Qdrant collection already exists.: kb_mukund_hybrid | Vector dimension: 768
+2026-12-08 07:02:17,739 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=course_id
+2026-12-08 07:02:17,755 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=document_id
+2026-12-08 07:02:17,766 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=source
+2026-12-08 07:02:17,769 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 07:02:17,770 | INFO | Fetching uploaded documents. Collection=kb_mukund_hybrid | courses=['ncert']
+2026-12-08 07:02:17,772 | INFO | Qdrant scroll started. Collection=kb_mukund_hybrid
+2026-12-08 07:02:17,804 | INFO | Qdrant scroll completed. Collection=kb_mukund_hybrid | records=604 | pages=1
+2026-12-08 07:02:17,805 | INFO | Found %d document(s).: 2
+2026-12-08 07:02:17,806 | INFO | Fetching uploaded documents completed. Business ID=Mukund | Documents=2
+2026-12-08 07:02:17,808 | INFO | [7c3cef36-2c98-47ad-bf2a-75b50c13a356] Uploaded document retrieval completed. Documents=2
+2026-12-08 07:02:17,809 | INFO | [7c3cef36-2c98-47ad-bf2a-75b50c13a356] Retrieved 2 uploaded document(s).
+2026-12-08 07:02:17,811 | INFO | [7c3cef36-2c98-47ad-bf2a-75b50c13a356] Request completed: GET /llm/files | status=200 | duration=0.183s
+2026-12-08 07:03:04,246 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] Request started: POST /llm/kb/query
+2026-12-08 07:03:04,254 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] Question received.
+2026-12-08 07:03:04,257 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] Knowledge Base query started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:03:04,258 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] Query validation completed. Duration=0.0000 seconds
+2026-12-08 07:03:04,261 | INFO | Query job created. job_id=111
+2026-12-08 07:03:04,264 | INFO | Query job started. job_id=111
+2026-12-08 07:03:04,264 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] Query job created successfully. job_id=111
+2026-12-08 07:03:04,267 | INFO | Received query: Give three hypotheses for explaining why tropics show greatest levels of species richness.
+2026-12-08 07:03:04,270 | INFO | Query processing started. job_id=111 Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:03:04,272 | INFO | Query embedding started. job_id=111
+2026-12-08 07:03:04,273 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Batch size=32 | Device=cuda
+2026-12-08 07:03:30,496 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Dimensions=768
+2026-12-08 07:03:30,498 | INFO | Query embedding completed. job_id=111
+2026-12-08 07:03:30,499 | INFO | Query embedding generation completed. job_id=111 Dimensions=768 | duration=26.2298s
+2026-12-08 07:03:30,500 | INFO | Cache lookup started. job_id=111
+2026-12-08 07:03:30,501 | INFO | Cache search started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:03:30,502 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:03:30,502 | INFO | Checking Qdrant collection: cache_mukund_bge | hybrid=False
+2026-12-08 07:03:30,555 | INFO | Qdrant collection already exists.: cache_mukund_bge | Vector dimension: 768
+2026-12-08 07:03:30,578 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=course_id
+2026-12-08 07:03:30,595 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=course_key
+2026-12-08 07:03:30,610 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=document_id
+2026-12-08 07:03:30,621 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=document_ids
+2026-12-08 07:03:30,622 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:03:30,624 | INFO | Cache Qdrant search started. Collection=cache_mukund_bge | courses=['ncert'] | limit=1
+2026-12-08 07:03:30,661 | INFO | Cache Qdrant search completed. Collection=cache_mukund_bge | results=0
+2026-12-08 07:03:30,664 | INFO | Cache miss. No similar question found.
+2026-12-08 07:03:30,668 | INFO | Cache miss. job_id=111
+2026-12-08 07:03:30,671 | INFO | Cache lookup completed. job_id=111 duration=0.1684s
+2026-12-08 07:03:30,676 | INFO | Qdrant search started. job_id=111
+2026-12-08 07:03:30,683 | INFO | Qdrant retrieval started. job_id=111 Limit=25 | Hybrid=True | Reranker=True
+2026-12-08 07:03:30,689 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 07:03:30,699 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 07:03:30,708 | INFO | Qdrant search started. Collection=kb_mukund_hybrid | hybrid=True | courses=['ncert'] | limit=25 | dense_score_threshold=0.3
+2026-12-08 07:03:30,734 | INFO | Retrieved %d chunks.: 25
+2026-12-08 07:03:30,740 | INFO | Qdrant semantic search scores: [1.0, 0.4762, 0.45, 0.3889, 0.3611, 0.3429, 0.2333, 0.2193, 0.1909, 0.1825, 0.1685, 0.1576, 0.1422, 0.125, 0.1, 0.0909, 0.0851, 0.0833, 0.0769, 0.0769, 0.0714, 0.0625, 0.0625, 0.0588, 0.0556]
+2026-12-08 07:03:30,747 | INFO | Qdrant search completed. job_id=111 chunks=25
+2026-12-08 07:03:30,752 | INFO | Qdrant retrieval completed. job_id=111 duration=0.0708s
+2026-12-08 07:03:40,435 | INFO | Reranking completed. Model=BAAI/bge-reranker-v2-m3 | Candidates=25 | duration=9.6800s
+2026-12-08 07:03:40,436 | INFO | [111] [RERANK] Chunk 1 | rerank_score=0.9805 | retrieval_score=1.0000 | source=Biology_compressed.pdf | page=79
+2026-12-08 07:03:40,439 | INFO | [111] [RERANK] Chunk 2 | rerank_score=0.8945 | retrieval_score=0.4500 | source=Biology_compressed.pdf | page=78
+2026-12-08 07:03:40,441 | INFO | [111] [RERANK] Chunk 3 | rerank_score=0.5728 | retrieval_score=0.3611 | source=Biology_compressed.pdf | page=72
+2026-12-08 07:03:40,443 | INFO | [111] [RERANK] Chunk 4 | rerank_score=0.3901 | retrieval_score=0.3429 | source=Biology_compressed.pdf | page=71
+2026-12-08 07:03:40,444 | INFO | [111] [RERANK] Chunk 5 | rerank_score=0.2529 | retrieval_score=0.4762 | source=Biology_compressed.pdf | page=71
+2026-12-08 07:03:40,446 | INFO | Reranking kept 5 of 25 candidates. job_id=111
+2026-12-08 07:03:40,449 | INFO | Reranking step completed. job_id=111 duration=9.6936s
+2026-12-08 07:03:40,451 | INFO | Retrieved 5 chunk(s).
+2026-12-08 07:03:40,453 | INFO | [111] [RETRIEVAL] Chunk 1 | score=1.0000 | source=Biology_compressed.pdf | page=79
+2026-12-08 07:03:40,457 | INFO | [111] [RETRIEVAL] Chunk 2 | score=0.4500 | source=Biology_compressed.pdf | page=78
+2026-12-08 07:03:40,462 | INFO | [111] [RETRIEVAL] Chunk 3 | score=0.3611 | source=Biology_compressed.pdf | page=72
+2026-12-08 07:03:40,465 | INFO | [111] [RETRIEVAL] Chunk 4 | score=0.3429 | source=Biology_compressed.pdf | page=71
+2026-12-08 07:03:40,468 | INFO | [111] [RETRIEVAL] Chunk 5 | score=0.4762 | source=Biology_compressed.pdf | page=71
+2026-12-08 07:03:40,473 | INFO | Top matching source: Biology_compressed.pdf
+2026-12-08 07:03:40,476 | INFO | Context construction started. job_id=111
+2026-12-08 07:03:40,479 | INFO | Context construction completed. job_id=111
+2026-12-08 07:03:40,485 | INFO | Context building completed. job_id=111 Characters=4616 | duration=0.0089s
+2026-12-08 07:03:40,488 | INFO | [111] Prompt building started.
+2026-12-08 07:03:40,489 | INFO | Local LLM model loaded successfully.
+2026-12-08 07:03:40,490 | INFO | [111] Prompt building completed. Characters=5243 | duration=0.0024s
+2026-12-08 07:03:40,495 | INFO | Local LLM 'LFM2-2.6B' initialized successfully on cuda.
+2026-12-08 07:03:40,498 | INFO | LLM generation started. job_id=111
+2026-12-08 07:03:40,501 | INFO | Model preloading completed.
+2026-12-08 07:03:40,503 | INFO | LLM generation started. Model=LFM2-2.6B | device=cuda
+2026-12-08 07:03:40,565 | INFO | LLM input prepared. Tokens=1200
+2026-12-08 07:03:40,567 | INFO | LLM model generation started. Max new tokens=1024
+2026-12-08 07:03:45,602 | INFO | LLM generation completed. Generated tokens=80 | duration=5.099s
+2026-12-08 07:03:45,605 | INFO | LLM generation completed. job_id=111
+2026-12-08 07:03:45,606 | INFO | Knowledge Base LLM generation completed. job_id=111 Response characters=449 | duration=5.1086s
+2026-12-08 07:03:45,608 | INFO | [111] Answer generated successfully. Characters=449
+2026-12-08 07:03:45,609 | INFO | Cache write started. job_id=111
+2026-12-08 07:03:45,611 | INFO | Cache write started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:03:45,613 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:03:45,614 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:03:45,616 | INFO | Cache Qdrant write started. Collection=cache_mukund_bge | business_id=Mukund | courses=['ncert']
+2026-12-08 07:03:45,629 | INFO | Cache Qdrant write completed successfully. Collection=cache_mukund_bge
+2026-12-08 07:03:45,632 | INFO | Cache write completed successfully.
+2026-12-08 07:03:45,634 | INFO | Cache write completed. job_id=111
+2026-12-08 07:03:45,636 | INFO | Cache write completed. job_id=111 duration=0.0265s
+2026-12-08 07:03:45,638 | INFO | Query completed successfully. job_id=111 total=41.3769s
+2026-12-08 07:03:45,640 | INFO | Query job completed. job_id=111
+2026-12-08 07:03:45,641 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] Question answered successfully.
+2026-12-08 07:03:45,643 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] API query request completed. job_id=111 Total duration=41.3948 seconds
+2026-12-08 07:03:45,645 | INFO | [bf417308-d79a-4d2c-8145-205c08d6cb2e] Request completed: POST /llm/kb/query | status=200 | duration=41.406s
+2026-12-08 07:05:50,653 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] Request started: POST /llm/kb/query
+2026-12-08 07:05:50,658 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] Question received.
+2026-12-08 07:05:50,661 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] Knowledge Base query started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:05:50,663 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] Query validation completed. Duration=0.0000 seconds
+2026-12-08 07:05:50,665 | INFO | Query job created. job_id=112
+2026-12-08 07:05:50,667 | INFO | Query job started. job_id=112
+2026-12-08 07:05:50,667 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] Query job created successfully. job_id=112
+2026-12-08 07:05:50,671 | INFO | Received query: In what ways was the Buddhist theory of a social contract different from the Brahmanical view of society derived from the Purusha sukta?
+2026-12-08 07:05:50,675 | INFO | Query processing started. job_id=112 Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:05:50,677 | INFO | Query embedding started. job_id=112
+2026-12-08 07:05:50,679 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Batch size=32 | Device=cuda
+2026-12-08 07:05:50,744 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Dimensions=768
+2026-12-08 07:05:50,755 | INFO | Query embedding completed. job_id=112
+2026-12-08 07:05:50,759 | INFO | Query embedding generation completed. job_id=112 Dimensions=768 | duration=0.0814s
+2026-12-08 07:05:50,761 | INFO | Cache lookup started. job_id=112
+2026-12-08 07:05:50,766 | INFO | Cache search started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:05:50,769 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:05:50,772 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:05:50,773 | INFO | Cache Qdrant search started. Collection=cache_mukund_bge | courses=['ncert'] | limit=1
+2026-12-08 07:05:50,780 | INFO | Cache Qdrant search completed. Collection=cache_mukund_bge | results=1
+2026-12-08 07:05:50,782 | INFO | Cache similarity score: 0.324 | threshold=0.850
+2026-12-08 07:05:50,783 | INFO | Cache miss. Similarity 0.324 is below threshold 0.850.
+2026-12-08 07:05:50,785 | INFO | Cache miss. job_id=112
+2026-12-08 07:05:50,786 | INFO | Cache lookup completed. job_id=112 duration=0.0237s
+2026-12-08 07:05:50,787 | INFO | Qdrant search started. job_id=112
+2026-12-08 07:05:50,789 | INFO | Qdrant retrieval started. job_id=112 Limit=25 | Hybrid=True | Reranker=True
+2026-12-08 07:05:50,790 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 07:05:50,792 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 07:05:50,793 | INFO | Qdrant search started. Collection=kb_mukund_hybrid | hybrid=True | courses=['ncert'] | limit=25 | dense_score_threshold=0.3
+2026-12-08 07:05:50,807 | INFO | Retrieved %d chunks.: 25
+2026-12-08 07:05:50,809 | INFO | Qdrant semantic search scores: [0.6667, 0.6667, 0.6667, 0.5, 0.325, 0.2, 0.1917, 0.1429, 0.1429, 0.1409, 0.1186, 0.1111, 0.1111, 0.1, 0.1, 0.094, 0.0909, 0.0833, 0.0833, 0.0769, 0.0714, 0.0714, 0.0667, 0.0625, 0.0625]
+2026-12-08 07:05:50,811 | INFO | Qdrant search completed. job_id=112 chunks=25
+2026-12-08 07:05:50,814 | INFO | Qdrant retrieval completed. job_id=112 duration=0.0239s
+2026-12-08 07:05:51,179 | INFO | Reranking completed. Model=BAAI/bge-reranker-v2-m3 | Candidates=25 | duration=0.3637s
+2026-12-08 07:05:51,188 | INFO | [112] [RERANK] Chunk 1 | rerank_score=0.9199 | retrieval_score=0.6667 | source=History_compressed.pdf | page=80
+2026-12-08 07:05:51,194 | INFO | [112] [RERANK] Chunk 2 | rerank_score=0.5200 | retrieval_score=0.6667 | source=History_compressed.pdf | page=72
+2026-12-08 07:05:51,198 | INFO | [112] [RERANK] Chunk 3 | rerank_score=0.4341 | retrieval_score=0.6667 | source=History_compressed.pdf | page=69
+2026-12-08 07:05:51,226 | INFO | [112] [RERANK] Chunk 4 | rerank_score=0.3320 | retrieval_score=0.5000 | source=History_compressed.pdf | page=61
+2026-12-08 07:05:51,262 | INFO | [112] [RERANK] Chunk 5 | rerank_score=0.1310 | retrieval_score=0.1186 | source=History_compressed.pdf | page=61
+2026-12-08 07:05:51,287 | INFO | Reranking kept 5 of 25 candidates. job_id=112
+2026-12-08 07:05:51,311 | INFO | Reranking step completed. job_id=112 duration=0.4959s
+2026-12-08 07:05:51,321 | INFO | Retrieved 5 chunk(s).
+2026-12-08 07:05:51,325 | INFO | [112] [RETRIEVAL] Chunk 1 | score=0.6667 | source=History_compressed.pdf | page=80
+2026-12-08 07:05:51,347 | INFO | [112] [RETRIEVAL] Chunk 2 | score=0.6667 | source=History_compressed.pdf | page=72
+2026-12-08 07:05:51,360 | INFO | [112] [RETRIEVAL] Chunk 3 | score=0.6667 | source=History_compressed.pdf | page=69
+2026-12-08 07:05:51,371 | INFO | [112] [RETRIEVAL] Chunk 4 | score=0.5000 | source=History_compressed.pdf | page=61
+2026-12-08 07:05:51,384 | INFO | [112] [RETRIEVAL] Chunk 5 | score=0.1186 | source=History_compressed.pdf | page=61
+2026-12-08 07:05:51,392 | INFO | Top matching source: History_compressed.pdf
+2026-12-08 07:05:51,396 | INFO | Context construction started. job_id=112
+2026-12-08 07:05:51,401 | INFO | Context construction completed. job_id=112
+2026-12-08 07:05:51,409 | INFO | Context building completed. job_id=112 Characters=4790 | duration=0.0122s
+2026-12-08 07:05:51,413 | INFO | [112] Prompt building started.
+2026-12-08 07:05:51,416 | INFO | [112] Prompt building completed. Characters=5463 | duration=0.0031s
+2026-12-08 07:05:51,419 | INFO | LLM generation started. job_id=112
+2026-12-08 07:05:51,427 | INFO | LLM generation started. Model=LFM2-2.6B | device=cuda
+2026-12-08 07:05:51,443 | INFO | LLM input prepared. Tokens=1382
+2026-12-08 07:05:51,452 | INFO | LLM model generation started. Max new tokens=1024
+2026-12-08 07:06:00,708 | INFO | LLM generation completed. Generated tokens=208 | duration=9.281s
+2026-12-08 07:06:00,712 | INFO | LLM generation completed. job_id=112
+2026-12-08 07:06:00,717 | INFO | Knowledge Base LLM generation completed. job_id=112 Response characters=1056 | duration=9.2978s
+2026-12-08 07:06:00,720 | INFO | [112] Answer generated successfully. Characters=1056
+2026-12-08 07:06:00,722 | INFO | Cache write started. job_id=112
+2026-12-08 07:06:00,725 | INFO | Cache write started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:06:00,727 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:06:00,731 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:06:00,733 | INFO | Cache Qdrant write started. Collection=cache_mukund_bge | business_id=Mukund | courses=['ncert']
+2026-12-08 07:06:00,776 | INFO | Cache Qdrant write completed successfully. Collection=cache_mukund_bge
+2026-12-08 07:06:00,784 | INFO | Cache write completed successfully.
+2026-12-08 07:06:00,789 | INFO | Cache write completed. job_id=112
+2026-12-08 07:06:00,796 | INFO | Cache write completed. job_id=112 duration=0.0739s
+2026-12-08 07:06:00,805 | INFO | Query completed successfully. job_id=112 total=10.1341s
+2026-12-08 07:06:00,812 | INFO | Query job completed. job_id=112
+2026-12-08 07:06:00,820 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] Question answered successfully.
+2026-12-08 07:06:00,829 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] API query request completed. job_id=112 Total duration=10.1715 seconds
+2026-12-08 07:06:00,839 | INFO | [e866f50b-8724-4720-949d-9f742b5534eb] Request completed: POST /llm/kb/query | status=200 | duration=10.186s
+2026-12-08 07:10:40,425 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] Request started: POST /llm/kb/query
+2026-12-08 07:10:40,428 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] Question received.
+2026-12-08 07:10:40,430 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] Knowledge Base query started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:10:40,431 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] Query validation completed. Duration=0.0000 seconds
+2026-12-08 07:10:40,432 | INFO | Query job created. job_id=113
+2026-12-08 07:10:40,434 | INFO | Query job started. job_id=113
+2026-12-08 07:10:40,434 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] Query job created successfully. job_id=113
+2026-12-08 07:10:40,436 | INFO | Received query: Discuss the role of the begums of Bhopal in preserving the stupa at Sanchi.
+2026-12-08 07:10:40,438 | INFO | Query processing started. job_id=113 Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:10:40,440 | INFO | Query embedding started. job_id=113
+2026-12-08 07:10:40,441 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Batch size=32 | Device=cuda
+2026-12-08 07:10:40,503 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Dimensions=768
+2026-12-08 07:10:40,506 | INFO | Query embedding completed. job_id=113
+2026-12-08 07:10:40,508 | INFO | Query embedding generation completed. job_id=113 Dimensions=768 | duration=0.0688s
+2026-12-08 07:10:40,511 | INFO | Cache lookup started. job_id=113
+2026-12-08 07:10:40,514 | INFO | Cache search started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:10:40,518 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:10:40,525 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:10:40,533 | INFO | Cache Qdrant search started. Collection=cache_mukund_bge | courses=['ncert'] | limit=1
+2026-12-08 07:10:40,564 | INFO | Cache Qdrant search completed. Collection=cache_mukund_bge | results=1
+2026-12-08 07:10:40,568 | INFO | Cache similarity score: 0.426 | threshold=0.850
+2026-12-08 07:10:40,572 | INFO | Cache miss. Similarity 0.426 is below threshold 0.850.
+2026-12-08 07:10:40,576 | INFO | Cache miss. job_id=113
+2026-12-08 07:10:40,581 | INFO | Cache lookup completed. job_id=113 duration=0.0650s
+2026-12-08 07:10:40,584 | INFO | Qdrant search started. job_id=113
+2026-12-08 07:10:40,587 | INFO | Qdrant retrieval started. job_id=113 Limit=25 | Hybrid=True | Reranker=True
+2026-12-08 07:10:40,590 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 07:10:40,594 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 07:10:40,598 | INFO | Qdrant search started. Collection=kb_mukund_hybrid | hybrid=True | courses=['ncert'] | limit=25 | dense_score_threshold=0.3
+2026-12-08 07:10:40,624 | INFO | Retrieved %d chunks.: 25
+2026-12-08 07:10:40,627 | INFO | Qdrant semantic search scores: [0.8333, 0.6429, 0.4762, 0.45, 0.375, 0.3, 0.2667, 0.2576, 0.2083, 0.202, 0.1637, 0.1484, 0.1389, 0.1255, 0.1214, 0.1101, 0.1056, 0.1023, 0.0952, 0.0909, 0.0769, 0.0625, 0.0625, 0.0526, 0.0417]
+2026-12-08 07:10:40,628 | INFO | Qdrant search completed. job_id=113 chunks=25
+2026-12-08 07:10:40,630 | INFO | Qdrant retrieval completed. job_id=113 duration=0.0438s
+2026-12-08 07:10:40,966 | INFO | Reranking completed. Model=BAAI/bge-reranker-v2-m3 | Candidates=25 | duration=0.3319s
+2026-12-08 07:10:40,975 | INFO | [113] [RERANK] Chunk 1 | rerank_score=0.9775 | retrieval_score=0.6429 | source=History_compressed.pdf | page=112
+2026-12-08 07:10:40,982 | INFO | [113] [RERANK] Chunk 2 | rerank_score=0.9565 | retrieval_score=0.8333 | source=History_compressed.pdf | page=84
+2026-12-08 07:10:40,990 | INFO | [113] [RERANK] Chunk 3 | rerank_score=0.2549 | retrieval_score=0.4500 | source=History_compressed.pdf | page=84
+2026-12-08 07:10:40,999 | INFO | [113] [RERANK] Chunk 4 | rerank_score=0.2458 | retrieval_score=0.4762 | source=History_compressed.pdf | page=82
+2026-12-08 07:10:41,004 | INFO | [113] [RERANK] Chunk 5 | rerank_score=0.2458 | retrieval_score=0.3750 | source=History_compressed.pdf | page=83
+2026-12-08 07:10:41,007 | INFO | Reranking kept 5 of 25 candidates. job_id=113
+2026-12-08 07:10:41,010 | INFO | Reranking step completed. job_id=113 duration=0.3766s
+2026-12-08 07:10:41,014 | INFO | Retrieved 5 chunk(s).
+2026-12-08 07:10:41,019 | INFO | [113] [RETRIEVAL] Chunk 1 | score=0.6429 | source=History_compressed.pdf | page=112
+2026-12-08 07:10:41,024 | INFO | [113] [RETRIEVAL] Chunk 2 | score=0.8333 | source=History_compressed.pdf | page=84
+2026-12-08 07:10:41,028 | INFO | [113] [RETRIEVAL] Chunk 3 | score=0.4500 | source=History_compressed.pdf | page=84
+2026-12-08 07:10:41,035 | INFO | [113] [RETRIEVAL] Chunk 4 | score=0.4762 | source=History_compressed.pdf | page=82
+2026-12-08 07:10:41,038 | INFO | [113] [RETRIEVAL] Chunk 5 | score=0.3750 | source=History_compressed.pdf | page=83
+2026-12-08 07:10:41,043 | INFO | Top matching source: History_compressed.pdf
+2026-12-08 07:10:41,047 | INFO | Context construction started. job_id=113
+2026-12-08 07:10:41,051 | INFO | Context construction completed. job_id=113
+2026-12-08 07:10:41,055 | INFO | Context building completed. job_id=113 Characters=5237 | duration=0.0079s
+2026-12-08 07:10:41,060 | INFO | [113] Prompt building started.
+2026-12-08 07:10:41,068 | INFO | [113] Prompt building completed. Characters=5849 | duration=0.0087s
+2026-12-08 07:10:41,076 | INFO | LLM generation started. job_id=113
+2026-12-08 07:10:41,091 | INFO | LLM generation started. Model=LFM2-2.6B | device=cuda
+2026-12-08 07:10:41,107 | INFO | LLM input prepared. Tokens=1540
+2026-12-08 07:10:41,113 | INFO | LLM model generation started. Max new tokens=1024
+2026-12-08 07:10:47,799 | INFO | LLM generation completed. Generated tokens=147 | duration=6.708s
+2026-12-08 07:10:47,801 | INFO | LLM generation completed. job_id=113
+2026-12-08 07:10:47,802 | INFO | Knowledge Base LLM generation completed. job_id=113 Response characters=792 | duration=6.7267s
+2026-12-08 07:10:47,804 | INFO | [113] Answer generated successfully. Characters=792
+2026-12-08 07:10:47,805 | INFO | Cache write started. job_id=113
+2026-12-08 07:10:47,806 | INFO | Cache write started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:10:47,807 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:10:47,808 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:10:47,809 | INFO | Cache Qdrant write started. Collection=cache_mukund_bge | business_id=Mukund | courses=['ncert']
+2026-12-08 07:10:47,826 | INFO | Cache Qdrant write completed successfully. Collection=cache_mukund_bge
+2026-12-08 07:10:47,831 | INFO | Cache write completed successfully.
+2026-12-08 07:10:47,834 | INFO | Cache write completed. job_id=113
+2026-12-08 07:10:47,836 | INFO | Cache write completed. job_id=113 duration=0.0311s
+2026-12-08 07:10:47,838 | INFO | Query completed successfully. job_id=113 total=7.4021s
+2026-12-08 07:10:47,840 | INFO | Query job completed. job_id=113
+2026-12-08 07:10:47,843 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] Question answered successfully.
+2026-12-08 07:10:47,845 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] API query request completed. job_id=113 Total duration=7.4165 seconds
+2026-12-08 07:10:47,847 | INFO | [8ea87642-b151-42af-b298-52690fd544b3] Request completed: POST /llm/kb/query | status=200 | duration=7.422s
+2026-12-08 07:11:11,908 | INFO | FastAPI application shutdown completed
+2026-12-08 07:11:11,912 | INFO | CK AI Agent application stopped
+2026-12-08 07:11:17,530 | INFO | Initializing Qdrant client. host=qdrant port=6333
+2026-12-08 07:11:17,582 | INFO | Qdrant client initialized successfully.
+2026-12-08 07:11:22,833 | INFO | FastAPI application configured successfully
+2026-12-08 07:11:22,835 | INFO | Starting CK AI Agent application
+2026-12-08 07:11:22,836 | INFO | Server configuration: host=0.0.0.0, port=8000, reload=False
+2026-12-08 07:11:22,846 | INFO | FastAPI application startup initiated
+2026-12-08 07:11:22,853 | INFO | Model preloading started.
+2026-12-08 07:11:23,055 | INFO | Local embedding model initialization started. Model=BAAI/bge-base-en-v1.5 | Device=cuda
+2026-12-08 07:11:27,393 | INFO | [20605ae8-9e70-4929-99a7-8b28f4e333f4] Request started: GET /docs
+2026-12-08 07:11:27,406 | INFO | [20605ae8-9e70-4929-99a7-8b28f4e333f4] Request completed: GET /docs | status=200 | duration=0.013s
+2026-12-08 07:11:27,550 | INFO | [3618b36f-a077-4624-aed2-5680b03e72b8] Request started: GET /openapi.json
+2026-12-08 07:11:27,561 | INFO | [3618b36f-a077-4624-aed2-5680b03e72b8] Request completed: GET /openapi.json | status=200 | duration=0.011s
+2026-12-08 07:11:27,975 | INFO | Local embedding model initialized successfully. Model=BAAI/bge-base-en-v1.5 | Device=cuda | Dimensions=768
+2026-12-08 07:11:27,977 | INFO | Sparse embedding model initialization started. Model=Qdrant/bm25
+2026-12-08 07:11:28,152 | INFO | Sparse embedding model initialized successfully. Model=Qdrant/bm25
+2026-12-08 07:11:28,159 | INFO | Local reranker initialization started. Model=BAAI/bge-reranker-v2-m3 | Device=cuda
+2026-12-08 07:11:31,091 | INFO | Local reranker initialized successfully. Model=BAAI/bge-reranker-v2-m3 | Device=cuda
+2026-12-08 07:11:31,095 | INFO | Local LLM initialization started. Model=LFM2-2.6B | device=cuda
+2026-12-08 07:11:31,097 | INFO | Loading tokenizer for local LLM 'LFM2-2.6B'.
+2026-12-08 07:11:31,599 | INFO | Tokenizer loaded successfully.
+2026-12-08 07:11:31,619 | INFO | Loading local LLM model 'LFM2-2.6B'.
+2026-12-08 07:12:08,674 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] Request started: POST /llm/kb/query
+2026-12-08 07:12:08,678 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] Question received.
+2026-12-08 07:12:08,680 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] Knowledge Base query started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:12:08,681 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] Query validation completed. Duration=0.0000 seconds
+2026-12-08 07:12:08,683 | INFO | Query job created. job_id=113
+2026-12-08 07:12:08,685 | INFO | Query job started. job_id=113
+2026-12-08 07:12:08,685 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] Query job created successfully. job_id=113
+2026-12-08 07:12:08,686 | INFO | Received query: Discuss the role of the begums of Bhopal in preserving the stupa at Sanchi.
+2026-12-08 07:12:08,689 | INFO | Query processing started. job_id=113 Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:12:08,690 | INFO | Query embedding started. job_id=113
+2026-12-08 07:12:08,692 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Batch size=32 | Device=cuda
+2026-12-08 07:12:33,030 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Dimensions=768
+2026-12-08 07:12:33,031 | INFO | Query embedding completed. job_id=113
+2026-12-08 07:12:33,032 | INFO | Query embedding generation completed. job_id=113 Dimensions=768 | duration=24.3409s
+2026-12-08 07:12:33,034 | INFO | Cache lookup started. job_id=113
+2026-12-08 07:12:33,035 | INFO | Cache search started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:12:33,038 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:12:33,040 | INFO | Checking Qdrant collection: cache_mukund_bge | hybrid=False
+2026-12-08 07:12:33,101 | INFO | Qdrant collection already exists.: cache_mukund_bge | Vector dimension: 768
+2026-12-08 07:12:33,118 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=course_id
+2026-12-08 07:12:33,130 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=course_key
+2026-12-08 07:12:33,147 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=document_id
+2026-12-08 07:12:33,161 | INFO | Payload index ensured. Collection=cache_mukund_bge | field=document_ids
+2026-12-08 07:12:33,163 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:12:33,164 | INFO | Cache Qdrant search started. Collection=cache_mukund_bge | courses=['ncert'] | limit=1
+2026-12-08 07:12:33,171 | INFO | Cache Qdrant search completed. Collection=cache_mukund_bge | results=1
+2026-12-08 07:12:33,175 | INFO | Cache similarity score: 1.000 | threshold=0.850
+2026-12-08 07:12:33,181 | INFO | Cache hit. Similarity=1.000
+2026-12-08 07:12:33,183 | INFO | Cache hit. job_id=113
+2026-12-08 07:12:33,186 | INFO | Cache lookup completed. job_id=113 duration=0.1486s
+2026-12-08 07:12:33,189 | INFO | [QUERY TIMING] job_id=113 | outcome=cache_hit | total=24.50s | embedding=24.34s | cache=0.15s
+2026-12-08 07:12:33,192 | INFO | Query job completed. job_id=113
+2026-12-08 07:12:33,199 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] Question answered successfully.
+2026-12-08 07:12:33,202 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] API query request completed. job_id=113 Total duration=24.5240 seconds
+2026-12-08 07:12:33,204 | INFO | [cf06c4fa-a7d7-4447-a05e-65b7b32ca8db] Request completed: POST /llm/kb/query | status=200 | duration=24.530s
+2026-12-08 07:12:56,882 | INFO | Local LLM model loaded successfully.
+2026-12-08 07:12:56,884 | INFO | Local LLM 'LFM2-2.6B' initialized successfully on cuda.
+2026-12-08 07:12:56,886 | INFO | Model preloading completed.
+2026-12-08 07:13:12,290 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] Request started: POST /llm/kb/query
+2026-12-08 07:13:12,292 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] Question received.
+2026-12-08 07:13:12,294 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] Knowledge Base query started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:13:12,295 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] Query validation completed. Duration=0.0000 seconds
+2026-12-08 07:13:12,296 | INFO | Query job created. job_id=114
+2026-12-08 07:13:12,298 | INFO | Query job started. job_id=114
+2026-12-08 07:13:12,299 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] Query job created successfully. job_id=114
+2026-12-08 07:13:12,300 | INFO | Received query: What was the role o begums of Bhopal at preserving the stupa at Sanchi.
+2026-12-08 07:13:12,303 | INFO | Query processing started. job_id=114 Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:13:12,304 | INFO | Query embedding started. job_id=114
+2026-12-08 07:13:12,305 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Batch size=32 | Device=cuda
+2026-12-08 07:13:12,369 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Dimensions=768
+2026-12-08 07:13:12,371 | INFO | Query embedding completed. job_id=114
+2026-12-08 07:13:12,374 | INFO | Query embedding generation completed. job_id=114 Dimensions=768 | duration=0.0668s
+2026-12-08 07:13:12,377 | INFO | Cache lookup started. job_id=114
+2026-12-08 07:13:12,379 | INFO | Cache search started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:13:12,382 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:13:12,384 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:13:12,387 | INFO | Cache Qdrant search started. Collection=cache_mukund_bge | courses=['ncert'] | limit=1
+2026-12-08 07:13:12,403 | INFO | Cache Qdrant search completed. Collection=cache_mukund_bge | results=1
+2026-12-08 07:13:12,406 | INFO | Cache similarity score: 0.960 | threshold=0.850
+2026-12-08 07:13:12,408 | INFO | Cache hit. Similarity=0.960
+2026-12-08 07:13:12,410 | INFO | Cache hit. job_id=114
+2026-12-08 07:13:12,412 | INFO | Cache lookup completed. job_id=114 duration=0.0329s
+2026-12-08 07:13:12,413 | INFO | [QUERY TIMING] job_id=114 | outcome=cache_hit | total=0.11s | embedding=0.07s | cache=0.03s
+2026-12-08 07:13:12,415 | INFO | Query job completed. job_id=114
+2026-12-08 07:13:12,418 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] Question answered successfully.
+2026-12-08 07:13:12,419 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] API query request completed. job_id=114 Total duration=0.1270 seconds
+2026-12-08 07:13:12,423 | INFO | [dec931c2-6313-485e-b2c6-faf49e6cb7d9] Request completed: POST /llm/kb/query | status=200 | duration=0.133s
+2026-12-08 07:13:32,215 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] Request started: POST /llm/kb/query
+2026-12-08 07:13:32,217 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] Question received.
+2026-12-08 07:13:32,219 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] Knowledge Base query started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:13:32,221 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] Query validation completed. Duration=0.0000 seconds
+2026-12-08 07:13:32,222 | INFO | Query job created. job_id=114
+2026-12-08 07:13:32,224 | INFO | Query job started. job_id=114
+2026-12-08 07:13:32,224 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] Query job created successfully. job_id=114
+2026-12-08 07:13:32,225 | INFO | Received query:  How did Dhanavati date her inscription?
+2026-12-08 07:13:32,227 | INFO | Query processing started. job_id=114 Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:13:32,228 | INFO | Query embedding started. job_id=114
+2026-12-08 07:13:32,229 | INFO | Local embedding generation started. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Batch size=32 | Device=cuda
+2026-12-08 07:13:32,288 | INFO | Local embedding generation completed. Model=BAAI/bge-base-en-v1.5 | Inputs=1 | Dimensions=768
+2026-12-08 07:13:32,292 | INFO | Query embedding completed. job_id=114
+2026-12-08 07:13:32,295 | INFO | Query embedding generation completed. job_id=114 Dimensions=768 | duration=0.0648s
+2026-12-08 07:13:32,296 | INFO | Cache lookup started. job_id=114
+2026-12-08 07:13:32,298 | INFO | Cache search started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:13:32,301 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:13:32,302 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:13:32,303 | INFO | Cache Qdrant search started. Collection=cache_mukund_bge | courses=['ncert'] | limit=1
+2026-12-08 07:13:32,313 | INFO | Cache Qdrant search completed. Collection=cache_mukund_bge | results=1
+2026-12-08 07:13:32,316 | INFO | Cache similarity score: 0.442 | threshold=0.850
+2026-12-08 07:13:32,319 | INFO | Cache miss. Similarity 0.442 is below threshold 0.850.
+2026-12-08 07:13:32,322 | INFO | Cache miss. job_id=114
+2026-12-08 07:13:32,327 | INFO | Cache lookup completed. job_id=114 duration=0.0261s
+2026-12-08 07:13:32,330 | INFO | Qdrant search started. job_id=114
+2026-12-08 07:13:32,332 | INFO | Qdrant retrieval started. job_id=114 Limit=25 | Hybrid=True | Reranker=True
+2026-12-08 07:13:32,334 | INFO | Ensuring Knowledge Base collection exists: kb_mukund_hybrid
+2026-12-08 07:13:32,335 | INFO | Checking Qdrant collection: kb_mukund_hybrid | hybrid=True
+2026-12-08 07:13:32,386 | INFO | Qdrant collection already exists.: kb_mukund_hybrid | Vector dimension: 768
+2026-12-08 07:13:32,440 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=course_id
+2026-12-08 07:13:32,451 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=document_id
+2026-12-08 07:13:32,460 | INFO | Payload index ensured. Collection=kb_mukund_hybrid | field=source
+2026-12-08 07:13:32,462 | INFO | Knowledge Base collection ready: kb_mukund_hybrid
+2026-12-08 07:13:32,463 | INFO | Qdrant search started. Collection=kb_mukund_hybrid | hybrid=True | courses=['ncert'] | limit=25 | dense_score_threshold=0.3
+2026-12-08 07:13:32,472 | INFO | Retrieved %d chunks.: 25
+2026-12-08 07:13:32,474 | INFO | Qdrant semantic search scores: [0.8333, 0.6667, 0.3333, 0.3026, 0.25, 0.2436, 0.2, 0.2, 0.175, 0.1699, 0.1587, 0.1455, 0.1429, 0.1429, 0.125, 0.1067, 0.101, 0.1, 0.0909, 0.0909, 0.0839, 0.0833, 0.0833, 0.0769, 0.0714]
+2026-12-08 07:13:32,475 | INFO | Qdrant search completed. job_id=114 chunks=25
+2026-12-08 07:13:32,476 | INFO | Qdrant retrieval completed. job_id=114 duration=0.1455s
+2026-12-08 07:13:40,390 | INFO | Reranking completed. Model=BAAI/bge-reranker-v2-m3 | Candidates=25 | duration=7.9158s
+2026-12-08 07:13:40,392 | INFO | [114] [RERANK] Chunk 1 | rerank_score=0.9390 | retrieval_score=0.6667 | source=History_compressed.pdf | page=112
+2026-12-08 07:13:40,393 | INFO | [114] [RERANK] Chunk 2 | rerank_score=0.0042 | retrieval_score=0.8333 | source=History_compressed.pdf | page=29
+2026-12-08 07:13:40,395 | INFO | [114] [RERANK] Chunk 3 | rerank_score=0.0016 | retrieval_score=0.1067 | source=History_compressed.pdf | page=29
+2026-12-08 07:13:40,396 | INFO | [114] [RERANK] Chunk 4 | rerank_score=0.0012 | retrieval_score=0.3333 | source=History_compressed.pdf | page=32
+2026-12-08 07:13:40,397 | INFO | [114] [RERANK] Chunk 5 | rerank_score=0.0010 | retrieval_score=0.3026 | source=History_compressed.pdf | page=40
+2026-12-08 07:13:40,398 | INFO | Reranking kept 5 of 25 candidates. job_id=114
+2026-12-08 07:13:40,400 | INFO | Reranking step completed. job_id=114 duration=7.9253s
+2026-12-08 07:13:40,401 | INFO | Retrieved 5 chunk(s).
+2026-12-08 07:13:40,402 | INFO | [114] [RETRIEVAL] Chunk 1 | score=0.6667 | source=History_compressed.pdf | page=112
+2026-12-08 07:13:40,404 | INFO | [114] [RETRIEVAL] Chunk 2 | score=0.8333 | source=History_compressed.pdf | page=29
+2026-12-08 07:13:40,406 | INFO | [114] [RETRIEVAL] Chunk 3 | score=0.1067 | source=History_compressed.pdf | page=29
+2026-12-08 07:13:40,407 | INFO | [114] [RETRIEVAL] Chunk 4 | score=0.3333 | source=History_compressed.pdf | page=32
+2026-12-08 07:13:40,408 | INFO | [114] [RETRIEVAL] Chunk 5 | score=0.3026 | source=History_compressed.pdf | page=40
+2026-12-08 07:13:40,410 | INFO | Top matching source: History_compressed.pdf
+2026-12-08 07:13:40,411 | INFO | Context construction started. job_id=114
+2026-12-08 07:13:40,412 | INFO | Context construction completed. job_id=114
+2026-12-08 07:13:40,413 | INFO | Context building completed. job_id=114 Characters=5062 | duration=0.0021s
+2026-12-08 07:13:40,414 | INFO | [114] Prompt building started.
+2026-12-08 07:13:40,415 | INFO | [114] Prompt building completed. Characters=5639 | duration=0.0010s
+2026-12-08 07:13:40,416 | INFO | LLM generation started. job_id=114
+2026-12-08 07:13:40,417 | INFO | LLM generation started. Model=LFM2-2.6B | device=cuda
+2026-12-08 07:13:40,443 | INFO | LLM input prepared. Tokens=1475
+2026-12-08 07:13:40,445 | INFO | LLM model generation started. Max new tokens=1024
+2026-12-08 07:13:43,672 | INFO | LLM generation completed. Generated tokens=36 | duration=3.255s
+2026-12-08 07:13:43,674 | INFO | LLM generation completed. job_id=114
+2026-12-08 07:13:43,675 | INFO | Knowledge Base LLM generation completed. job_id=114 Response characters=136 | duration=3.2578s
+2026-12-08 07:13:43,676 | INFO | [114] Answer generated successfully. Characters=136
+2026-12-08 07:13:43,678 | INFO | Cache write started. job_id=114
+2026-12-08 07:13:43,679 | INFO | Cache write started. Business ID=Mukund | Course IDs=['ncert']
+2026-12-08 07:13:43,680 | INFO | Ensuring cache collection exists: cache_mukund_bge
+2026-12-08 07:13:43,682 | INFO | Cache collection ready: cache_mukund_bge
+2026-12-08 07:13:43,683 | INFO | Cache Qdrant write started. Collection=cache_mukund_bge | business_id=Mukund | courses=['ncert']
+2026-12-08 07:13:43,722 | INFO | Cache Qdrant write completed successfully. Collection=cache_mukund_bge
+2026-12-08 07:13:43,724 | INFO | Cache write completed successfully.
+2026-12-08 07:13:43,725 | INFO | Cache write completed. job_id=114
+2026-12-08 07:13:43,729 | INFO | Cache write completed. job_id=114 duration=0.0509s
+2026-12-08 07:13:43,730 | INFO | [QUERY TIMING] job_id=114 | outcome=answered | total=11.51s | embedding=0.06s | cache=0.03s | retrieval=0.15s | rerank=7.93s | llm=3.26s (36 tokens, 11.1 tok/s) | cache_write=0.05s
+2026-12-08 07:13:43,731 | INFO | Query job completed. job_id=114
+2026-12-08 07:13:43,734 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] Question answered successfully.
+2026-12-08 07:13:43,736 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] API query request completed. job_id=114 Total duration=11.5224 seconds
+2026-12-08 07:13:43,739 | INFO | [90ecb903-9321-47e6-8135-2b44efdc17bc] Request completed: POST /llm/kb/query | status=200 | duration=11.528s
+2026-12-08 07:14:08,089 | INFO | FastAPI application shutdown completed
+2026-12-08 07:14:08,093 | INFO | CK AI Agent application stopped

@@ -1,50 +1,31 @@
-from qdrant_client.models import (
-    Distance,
-    VectorParams,
-)
-from common.logger import logger
-from configuration.config import (
-    EMBEDDING_DIMENSION,
-)
-from configuration.constants import (
-    COLLECTION_ALREADY_EXISTS_SCRIPT_LOG,
-    COLLECTION_CREATED_SUCCESS_LOG,
-    COLLECTION_CREATION_FAILED_LOG,
-)
-from database.qdrant_client_manager import client
+"""
+Create a business's Knowledge Base collection (hybrid: dense + BM25) if it doesn't exist.
 
-def create_collection_if_missing(
-    collection_name: str,
-) -> None:
-    """
-    Create the specified Qdrant collection if it does not already exist.
-    """
+The API creates collections automatically on first use; this script is only for manual setup.
 
-    try:
-        collections = client.get_collections()
-        existingCollections = [
-            collection.name
-            for collection in collections.collections
-        ]
-        if collection_name not in existingCollections:
-            client.create_collection(
-                collection_name=collection_name,
-                vectors_config=VectorParams(
-                    size=EMBEDDING_DIMENSION,
-                    distance=Distance.COSINE,
-                ),
-            )
-            logger.info(COLLECTION_CREATED_SUCCESS_LOG)
-        else:
-            logger.info(COLLECTION_ALREADY_EXISTS_SCRIPT_LOG)
-    except Exception as exception:
-        logger.exception(
-            COLLECTION_CREATION_FAILED_LOG,
-            exception,
-        )
-        raise
+Usage (from the project root):
+    python db_scripts/create_collection.py <business_id>
+"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from common.collection_utils import get_kb_collection_name  # noqa: E402
+from common.logger import logger  # noqa: E402
+from repositories.kb_repository import ensureCollection  # noqa: E402
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        print(__doc__)
+        sys.exit(1)
+
+    business_id = sys.argv[1]
+    ensureCollection(business_id)
+    logger.info("Knowledge Base collection ready: %s", get_kb_collection_name(business_id))
+
 
 if __name__ == "__main__":
-    logger.info(
-        "This script requires a collection name."
-    )
+    main()

@@ -1,6 +1,12 @@
 import threading
 
-from qdrant_client.models import Distance, PayloadSchemaType, VectorParams
+from qdrant_client.models import (
+    Distance,
+    Modifier,
+    PayloadSchemaType,
+    SparseVectorParams,
+    VectorParams,
+)
 
 from common.logger import logger
 from configuration.config import EMBEDDING_DIMENSION
@@ -8,6 +14,8 @@ from configuration.constants import (
     COLLECTION_ALREADY_EXISTS_LOG,
     COLLECTION_CREATED_LOG,
     COLLECTION_SETUP_FAILED_LOG,
+    DENSE_VECTOR_NAME,
+    SPARSE_VECTOR_NAME,
 )
 from configuration.error_constants import QDRANT_CONNECTION_ERROR_MESSAGE
 from database.qdrant_client_manager import client
@@ -53,10 +61,16 @@ def _ensure_payload_indexes(collection_name: str, index_fields: tuple[str, ...])
 
 
 def create_collection_if_missing(
-    collection_name: str, index_fields: tuple[str, ...] = ()
+    collection_name: str,
+    index_fields: tuple[str, ...] = (),
+    hybrid: bool = False,
 ) -> None:
     """Create the specified Qdrant collection if missing, validate its vector
-    dimension and ensure payload indexes. Runs once per collection per process."""
+    layout and ensure payload indexes. Runs once per collection per process.
+
+    hybrid=True: named dense vector + BM25 sparse vector (Knowledge Base).
+    hybrid=False: a single unnamed dense vector (semantic cache).
+    """
     if collection_name in _verified_collections:
         return
 
@@ -64,13 +78,58 @@ def create_collection_if_missing(
         if collection_name in _verified_collections:
             return
 
-        _create_or_validate_collection(collection_name)
+        _create_or_validate_collection(collection_name, hybrid)
         _ensure_payload_indexes(collection_name, index_fields)
         _verified_collections.add(collection_name)
 
 
-def _create_or_validate_collection(collection_name: str) -> None:
-    logger.info("Checking Qdrant collection: %s", collection_name)
+def _create_collection(collection_name: str, hybrid: bool) -> None:
+    dense_params = VectorParams(size=EMBEDDING_DIMENSION, distance=Distance.COSINE)
+
+    if hybrid:
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config={DENSE_VECTOR_NAME: dense_params},
+            # IDF lets Qdrant turn the BM25 term frequencies into real BM25 scores.
+            sparse_vectors_config={
+                SPARSE_VECTOR_NAME: SparseVectorParams(modifier=Modifier.IDF)
+            },
+        )
+    else:
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config=dense_params,
+        )
+
+
+def _existing_dense_dimension(collection_name: str, collection_info, hybrid: bool) -> int:
+    vectors_config = collection_info.config.params.vectors
+
+    if not hybrid:
+        if isinstance(vectors_config, dict):
+            raise ValueError(
+                f"Collection '{collection_name}' uses named vectors. Expected a single unnamed vector of dimension {EMBEDDING_DIMENSION}."
+            )
+        return vectors_config.size
+
+    sparse_config = collection_info.config.params.sparse_vectors or {}
+
+    if (
+        not isinstance(vectors_config, dict)
+        or DENSE_VECTOR_NAME not in vectors_config
+        or SPARSE_VECTOR_NAME not in sparse_config
+    ):
+        raise ValueError(
+            f"Collection '{collection_name}' is not a hybrid collection. Expected a "
+            f"'{DENSE_VECTOR_NAME}' dense vector and a '{SPARSE_VECTOR_NAME}' sparse vector. "
+            "Delete the collection and upload the documents again."
+        )
+
+    return vectors_config[DENSE_VECTOR_NAME].size
+
+
+def _create_or_validate_collection(collection_name: str, hybrid: bool) -> None:
+    logger.info("Checking Qdrant collection: %s | hybrid=%s", collection_name, hybrid)
 
     try:
         collections = client.get_collections()
@@ -83,24 +142,14 @@ def _create_or_validate_collection(collection_name: str) -> None:
                 "Qdrant collection does not exist. Creation started: %s",
                 collection_name,
             )
-            client.create_collection(
-                collection_name=collection_name,
-                vectors_config=VectorParams(
-                    size=EMBEDDING_DIMENSION, distance=Distance.COSINE
-                ),
-            )
+            _create_collection(collection_name, hybrid)
             logger.info("%s: %s", COLLECTION_CREATED_LOG, collection_name)
             return
 
         collection_info = client.get_collection(collection_name)
-        vectors_config = collection_info.config.params.vectors
-
-        if isinstance(vectors_config, dict):
-            raise ValueError(
-                f"Collection '{collection_name}' uses named vectors. Expected a single unnamed vector of dimension {EMBEDDING_DIMENSION}."
-            )
-
-        existing_dimension = vectors_config.size
+        existing_dimension = _existing_dense_dimension(
+            collection_name, collection_info, hybrid
+        )
 
         if existing_dimension != EMBEDDING_DIMENSION:
             raise ValueError(

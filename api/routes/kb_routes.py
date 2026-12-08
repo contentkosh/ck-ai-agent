@@ -42,8 +42,12 @@ def query_knowledge_base(
         except ValueError as exception:
             raise HTTPException(status_code=409, detail=str(exception)) from exception
         logger.info("[%s] Query job created successfully. job_id=%s", context.request_id, job_id)
-        result = query_job_manager.wait_for_result(job_id)
-        job_status = query_job_manager.get_status(job_id)
+        try:
+            result = query_job_manager.wait_for_result(job_id)
+            job_status = query_job_manager.get_status(job_id)
+        finally:
+            # The result is read; drop the job so finished jobs don't pile up in memory.
+            query_job_manager.remove_job(job_id)
         if job_status is None:
             raise HTTPException(status_code=500, detail="Query job was lost.")
         if job_status["status"] == "cancelled":

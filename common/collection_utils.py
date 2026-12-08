@@ -35,9 +35,12 @@ def build_course_key(course_ids: list[str]) -> str:
 def get_kb_collection_name(business_id: str) -> str:
     """
     Return the versioned Knowledge Base collection name.
+
+    "_hybrid" collections hold a dense BGE vector and a BM25 sparse vector per chunk.
+    (The older "_bge" collections held only the dense vector and are no longer used.)
     """
     normalized_business_id = normalize_id(business_id)
-    return f"{KB_COLLECTION_PREFIX}{normalized_business_id}_bge"
+    return f"{KB_COLLECTION_PREFIX}{normalized_business_id}_hybrid"
 
 
 def get_cache_collection_name(business_id: str) -> str:

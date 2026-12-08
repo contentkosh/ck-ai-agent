@@ -45,6 +45,10 @@ class QueryJobManager:
     are loaded once instead of once per query. Cancellation is cooperative: stop_job()
     marks the job cancelled and releases the waiting request immediately, while the
     worker thread stops at its next check (at most one generated token later).
+
+    A job is kept only while its request is open: the route calls remove_job() once the
+    result has been read, so finished jobs don't pile up in memory. A job_id can be
+    reused after that, and /stop on a finished job returns 404.
     """
 
     def __init__(self):
@@ -171,6 +175,11 @@ class QueryJobManager:
         )
 
         return True
+
+    def remove_job(self, job_id: str) -> None:
+        """Forget a job. A still-running worker keeps its own reference and finishes safely."""
+        with self.jobs_lock:
+            self.jobs.pop(job_id, None)
 
     def get_job(
         self,

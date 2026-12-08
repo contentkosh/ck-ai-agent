@@ -20,6 +20,8 @@ services:
       API_HOST: 0.0.0.0
       API_PORT: "8000"
       API_RELOAD: "False"
+      # Keep the BM25 model files in the hf_cache volume so they download only once.
+      FASTEMBED_CACHE_PATH: /root/.cache/huggingface/fastembed
     ports:
       - "8000:8000"
     volumes:
@@ -35,11 +37,18 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+    # "healthy" once /ready returns 200 (all models loaded and Qdrant reachable).
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
     restart: unless-stopped
 
 volumes:
   # Reuse the existing Qdrant data volume so current collections are kept.
   qdrant_storage:
     external: true
-  # Hugging Face cache, so the embedding model is downloaded only once.
+  # Model cache (embedding, reranker, BM25), so models are downloaded only once.
   hf_cache:

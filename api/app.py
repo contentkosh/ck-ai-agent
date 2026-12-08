@@ -12,16 +12,21 @@ from common.logger import logger
 from common.embedding_client import get_embedding_model
 from common.llm_client import get_llm
 from common.reranker_client import get_reranker
-from configuration.config import PRELOAD_MODELS, RERANKER_ENABLED
+from common.sparse_embedding_client import get_sparse_model
+from configuration.config import HYBRID_SEARCH_ENABLED, PRELOAD_MODELS, RERANKER_ENABLED
 from configuration.constants import API_TITLE, API_VERSION
 from configuration.middleware import RequestContextMiddleware
 
 
 def _preload_models():
-    """Load the embedding model, reranker and LLM once so the first query doesn't pay for it."""
+    """Load every model once at startup so the first request doesn't pay for it.
+
+    The BM25 model is always loaded: uploads store BM25 vectors even when hybrid search is off.
+    """
     try:
         logger.info("Model preloading started.")
         get_embedding_model()
+        get_sparse_model()
         if RERANKER_ENABLED:
             get_reranker()
         get_llm()

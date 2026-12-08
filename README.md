@@ -12,11 +12,11 @@ It is a RAG (Retrieval-Augmented Generation) app: PDFs are split into small chun
 | Vector database | Qdrant 1.18                                                                                                  |
 | PDF reading     | pypdf                                                                                                        |
 | Embedding model | `BAAI/bge-base-en-v1.5` (Sentence Transformers, 768 dimensions)                                            |
+| Keyword search  | BM25 sparse vectors (`Qdrant/bm25` via fastembed), fused with the embeddings (hybrid search)               |
 | Reranker        | `BAAI/bge-reranker-v2-m3` (cross-encoder, can be turned off)                                               |
 | Answer model    | `LFM2-2.6B` (Hugging Face Transformers). Set by `LLM_MODEL_NAME`; any model folder in `models/` works. |
 | ML runtime      | PyTorch 2.8 (NVIDIA GPU via CUDA 12.8, or CPU)                                                               |
 | Runs in         | Docker Compose (API + Qdrant)                                                                                |
-| Public access   | Cloudflare quick tunnel (optional)                                                                           |
 
 ## How It Works
 
@@ -24,8 +24,8 @@ It is a RAG (Retrieval-Augmented Generation) app: PDFs are split into small chun
 
 ```text
 Upload PDF -> Validate (PDF type, not empty, not a duplicate)
-           -> Extract text page by page -> Split into chunks
-           -> Create embeddings -> Save in Qdrant
+           -> Extract text page by page -> Split into ~1000-character chunks
+           -> Create a dense embedding + a BM25 keyword vector per chunk -> Save in Qdrant
 ```
 
 **Asking a question**
@@ -35,11 +35,22 @@ Question -> Create embedding -> Check cache --(hit)--> Return cached answer
                                     |
                                   (miss)
                                     v
-             Search Qdrant (business + courses, top 25 candidates)
+             Hybrid search in Qdrant (business + courses):
+               dense (meaning) + BM25 (exact words), fused with RRF -> top 25 candidates
                                     -> Reranker picks the best 5
                                     -> Local LLM writes answer
                                     -> Save to cache -> Return answer
 ```
+
+### Why hybrid search?
+
+The embedding model finds chunks with the same **meaning**, but it is weak on **exact words**: names, codes, formula symbols, rare terms. BM25 is the opposite: it matches exact words but not meaning.
+
+Hybrid search runs both and merges the two ranked lists with **Reciprocal Rank Fusion (RRF)**. A chunk ranked high by either search makes the candidate list, and the reranker then decides which candidates really answer the question.
+
+- **Thresholds:** the cosine cut-off (`RERANK_RETRIEVAL_THRESHOLD`) applies only to the dense search.
+- **Scores:** fused scores are RRF scores (around 0.01–1), not cosine similarities.
+- **Turning it off:** set `HYBRID_SEARCH_ENABLED=False` to go back to dense-only search. No re-upload is needed, because BM25 vectors are always stored.
 
 ### Why a reranker?
 
@@ -52,8 +63,9 @@ To see the difference on your own PDFs, run `db_scripts/compare_retrieval.py` (s
 ### How data is organised
 
 - **Each business has its own Qdrant collections:**
-  - Knowledge Base: `kb_{business_id}_bge`, for example `kb_mukund_bge`
+  - Knowledge Base: `kb_{business_id}_hybrid`, for example `kb_mukund_hybrid`. Each chunk has a `dense` vector and a `bm25` sparse vector.
   - Cache: `cache_{business_id}_bge`
+  - Older `kb_{business_id}_bge` collections (dense only) are no longer used. Upload those PDFs again and delete the old collections.
 - **Course IDs are tags stored on each chunk**, not separate collections.
   - One upload can tag its PDFs with several course IDs.
   - A question can search several course IDs. A chunk matches if it has **any** of them.
@@ -87,6 +99,7 @@ ck-ai-agent/
 ├── uploads/              # Temporary upload files (deleted after processing)
 ├── Dockerfile            # Image for the API
 ├── docker-compose.yml    # Runs the API and Qdrant together
+├── docker-compose.override.yml  # Dev: mounts the code into the container (loaded automatically)
 ├── .dockerignore         # Keeps venv, models, logs and .env out of the image
 ├── requirements.txt      # Python packages (PyTorch is installed separately)
 └── main.py               # Start the app
@@ -114,19 +127,23 @@ docker info --format "{{.ServerVersion}}"
 # 3. Create the Qdrant data volume (only once; skip it if `docker volume ls` already lists qdrant_storage)
 docker volume create qdrant_storage
 
-# 4. Build and start Qdrant + the API (first build downloads ~3 GB, mostly PyTorch)
-docker compose up -d --build
+# 4. Build the API image (first build downloads ~3 GB, mostly PyTorch)
+docker compose build
 
-# 5. Watch the API start, then press Ctrl+C (the app keeps running).
-#    The first start also downloads the embedding model and reranker (~2.7 GB).
+# 5. Run Qdrant + the API in the background
+docker compose up -d
+
+# 6. Watch the API start, then press Ctrl+C (the app keeps running).
+#    The first start also downloads the embedding model, BM25 model and reranker (~2.7 GB).
 #    Wait for these lines:
 #      Local embedding model initialized successfully ... Device=cuda
+#      Sparse embedding model initialized successfully. Model=Qdrant/bm25
 #      Local reranker initialized successfully ... Device=cuda
 #      Local LLM '...' initialized successfully on cuda.
 #      Model preloading completed.
 docker compose logs -f api
 
-# 6. Check both containers are "Up" and the GPU is visible (should print True)
+# 7. Check ck-api shows "(healthy)" (models loaded) and the GPU is visible (should print True)
 docker compose ps
 docker compose exec api python -c "import torch; print(torch.cuda.is_available())"
 ```
@@ -139,26 +156,36 @@ Then open:
 
 - Swagger UI (try the APIs): http://127.0.0.1:8000/docs
 - Health check: http://127.0.0.1:8000/
+- Ready check (200 only when every model is loaded): http://127.0.0.1:8000/ready
 - Qdrant dashboard: http://localhost:6333/dashboard
 
 ### Every day after that
 
 ```powershell
 # Open Docker Desktop, then:
-docker compose up -d                              # no --build needed, starts in seconds
-docker compose logs -f api                        # wait for "Model preloading completed.", then Ctrl+C
-cloudflared tunnel --url http://127.0.0.1:8000    # only if Node needs it; run in a separate window
+docker compose up -d          # run (no build needed, starts in seconds)
+docker compose logs -f api    # wait for "Model preloading completed.", then Ctrl+C
 ```
 
-To stop: run `docker compose down` and press Ctrl+C in the cloudflared window. Your data and downloaded models are kept.
+To stop: `docker compose down`. Your data and downloaded models are kept.
+
+### The main commands
+
+| Step          | Command                           | What it does                                                                                                                                                                        |
+| ------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build         | `docker compose build`          | Builds the API image. Only needed the first time and after changing `requirements.txt` or the `Dockerfile`.                                                                       |
+| Apply code changes | `docker compose restart api` | Restarts the API with your current code, no build needed (about a minute while the models reload).                                                                            |
+| Run           | `docker compose up -d`          | Starts Qdrant and the API in the background (doesn't build).                                                                                                                        |
+| Close         | `docker compose down`           | Stops and removes the containers. Data, downloaded models and images are kept.                                                                                                      |
+| Delete images | `docker compose down --rmi all` | Closes the containers and deletes their images (API and Qdrant). Volumes are kept, so Qdrant data and downloaded models survive. Run **Build** before the next **Run**. |
 
 ### Useful commands
 
 | Task                                               | Command                                                    |
 | -------------------------------------------------- | ---------------------------------------------------------- |
-| Stop everything                                    | `docker compose down`                                    |
 | Restart only the API                               | `docker compose restart api`                             |
-| After changing Python code or `requirements.txt` | `docker compose up -d --build`                           |
+| After changing Python code                         | `docker compose restart api`                             |
+| After changing `requirements.txt` or the `Dockerfile` | `docker compose build` then `docker compose up -d`  |
 | After changing `.env`                            | `docker compose up -d`                                   |
 | See what's running                                 | `docker compose ps`                                      |
 | Follow the API logs                                | `docker compose logs -f api`                             |
@@ -169,8 +196,10 @@ To stop: run `docker compose down` and press Ctrl+C in the cloudflared window. Y
 ### What the Docker setup does
 
 - **Qdrant host:** Compose sets `QDRANT_HOST=qdrant` and `API_RELOAD=False` for the API container, overriding `.env`.
+- **Live code:** `docker-compose.override.yml`, which Compose loads automatically, mounts the code folders (`api/`, `services/`, `common/` and the rest) into the container read-only. Code changes therefore need only `docker compose restart api`, not a rebuild. Packages still live in the image, so changing `requirements.txt` or the `Dockerfile` needs `docker compose build`.
 - **Shared folders:** `models/` is shared read-only and `logs/` is shared, so `logs/application.log` updates on your PC.
-- **Caches and data:** the embedding model and reranker are cached in the `hf_cache` volume, so they download once. Qdrant data lives in the `qdrant_storage` volume and survives `docker compose down`.
+- **Healthcheck:** Docker calls `/ready` every 30 s. `docker compose ps` shows `starting` while the models load, then `healthy`. It allows up to 5 minutes for the first start.
+- **Caches and data:** the embedding model, BM25 model and reranker are cached in the `hf_cache` volume, so they download once. Qdrant data lives in the `qdrant_storage` volume and survives `docker compose down`.
 
 ### Run on CPU
 
@@ -216,15 +245,19 @@ EMBEDDING_BATCH_SIZE=32
 LLM_MODEL_NAME=LFM2-2.6B         # folder name inside models/
 LLM_MAX_NEW_TOKENS=1024
 LLM_REPETITION_PENALTY=1.05
-PRELOAD_MODELS=True              # load the embedding model, reranker and LLM at startup instead of on the first request
+PRELOAD_MODELS=True              # load all models (embedding, BM25, reranker, LLM) at startup instead of on the first request
 
 # Chunking
-CHUNK_SIZE=500                   # characters
-CHUNK_OVERLAP=50
+CHUNK_SIZE=1000                  # characters (changing it means uploading the PDFs again)
+CHUNK_OVERLAP=150
 
 # Search
 SEARCH_LIMIT=5                   # chunks sent to the LLM
 SEARCH_SCORE_THRESHOLD=0.50      # vector cut-off when the reranker is off (or fails)
+
+# Hybrid search
+HYBRID_SEARCH_ENABLED=True       # dense + BM25 fused with RRF; False = dense only
+SPARSE_MODEL=Qdrant/bm25
 
 # Reranker
 RERANKER_ENABLED=True
@@ -245,19 +278,6 @@ CACHE_TOP_K=1
 # Logging
 LOG_FILE_PATH=logs/application.log
 ```
-
-## Expose the API (Cloudflare tunnel)
-
-To let another server (for example the Node.js server) reach the API, run this on Windows while the app is running:
-
-```powershell
-cloudflared tunnel --url http://127.0.0.1:8000
-```
-
-- **New URL each run:** it prints a `https://<random>.trycloudflare.com` URL, which changes every time. Share the new one each time.
-- **100 MB per request:** bigger requests are dropped, and Node sees `ECONNRESET`. **Upload one PDF per request.**
-- **100 seconds per request:** very large PDFs can time out (error 524).
-- **Original filenames:** the calling server should send the PDF's original filename. The duplicate check is based on it.
 
 ## Run without Docker (optional)
 
@@ -280,15 +300,16 @@ python main.py
 
 ## API Endpoints
 
-| Method     | Endpoint                     | What it does                                                      |
-| ---------- | ---------------------------- | ----------------------------------------------------------------- |
-| `GET`    | `/`                        | Health check                                                      |
-| `POST`   | `/llm/upload`              | Upload one or more PDFs                                           |
-| `POST`   | `/llm/kb/query`            | Ask a question                                                    |
-| `POST`   | `/query/{job_id}/stop`     | Stop a running question                                           |
-| `GET`    | `/llm/files`               | List uploaded documents for a business and its courses            |
-| `DELETE` | `/llm/files/{document_id}` | Delete one document (and its cached answers)                      |
-| `DELETE` | `/llm/files`               | Clear a business's whole Knowledge Base (deletes its collections) |
+| Method     | Endpoint                     | What it does                                                                |
+| ---------- | ---------------------------- | --------------------------------------------------------------------------- |
+| `GET`    | `/`                        | Health check (the process is up)                                            |
+| `GET`    | `/ready`                   | Readiness: 200 when all models are loaded and Qdrant is reachable, else 503 |
+| `POST`   | `/llm/upload`              | Upload one or more PDFs                                                     |
+| `POST`   | `/llm/kb/query`            | Ask a question                                                              |
+| `POST`   | `/query/{job_id}/stop`     | Stop a running question                                                     |
+| `GET`    | `/llm/files`               | List uploaded documents for a business and its courses                      |
+| `DELETE` | `/llm/files/{document_id}` | Delete one document (and its cached answers)                                |
+| `DELETE` | `/llm/files`               | Clear a business's whole Knowledge Base (deletes its collections)           |
 
 ### Upload PDFs: `POST /llm/upload`
 
@@ -297,6 +318,8 @@ Multipart form data:
 - `business_id`: one business ID
 - `course_ids`: one or more course IDs (repeat the field or comma-separate them)
 - `files`: one or more PDFs
+
+Send each PDF with its **original filename**: the duplicate check is based on it.
 
 Each file is processed on its own. The response lists the successful files in `documents` and the failed ones (invalid or duplicate) in `errors`. The `status` is one of:
 
@@ -315,7 +338,8 @@ Each file is processed on its own. The response lists the successful files in `d
 }
 ```
 
-- **`job_id`:** comes from the calling (Node.js) server and must be unique. Reusing an ID returns `409`.
+- **`job_id`:** comes from the calling (Node.js) server and must be unique among running questions. Reusing the ID of a question that is still running returns `409`.
+- **Jobs are forgotten after the answer is returned:** calling `/stop` after that returns `404`.
 - **Waits for the answer:** the request stays open until the answer is ready. To cancel it, call `POST /query/{job_id}/stop` from another request.
 - **No answer:** if the PDFs don't contain the answer, the reply is `Answer not found in the Knowledge Base.`
 
@@ -323,22 +347,32 @@ Each file is processed on its own. The response lists the successful files in `d
 
 Logs are written to `logs/application.log`. In Docker you can also run `docker compose logs -f api`. Search for the request ID or `job_id` to follow one request.
 
-| Problem                                                                   | What to check                                                                                                                                                                                                                |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `WinError 4551 ... An Application Control policy has blocked this file` | Windows Smart App Control is blocking PyTorch. Run the app with Docker.                                                                                                                                                      |
-| `failed to connect to the docker API`                                   | Docker Desktop isn't running yet. Open it and wait until `docker info` works.                                                                                                                                              |
-| `external volume "qdrant_storage" not found`                            | Run `docker volume create qdrant_storage`, or point `docker-compose.yml` at your existing volume's name.                                                                                                                 |
-| `could not select device driver "nvidia"`                               | Update the NVIDIA driver and use Docker Desktop's WSL2 engine, or run on CPU (see above).                                                                                                                                    |
-| `port is already allocated`                                             | Something else is using 8000 or 6333: an old `uvicorn` or the old `qdrant` container. Stop it.                                                                                                                           |
-| Can't connect to Qdrant                                                   | `docker compose ps` shows `ck-qdrant` running. Outside Docker, check `QDRANT_HOST`/`QDRANT_PORT`.                                                                                                                    |
-| LLM fails to load                                                         | `models/<LLM_MODEL_NAME>/` exists and has the model files, and there is enough free RAM/VRAM.                                                                                                                              |
-| Node gets `ECONNRESET`                                                  | The request never reached the API. It was probably over Cloudflare's 100 MB limit, or the tunnel dropped. Send one PDF per request.                                                                                          |
-| Uploads fail with "Unable to fetch records."                              | The collection was deleted outside the API (dashboard or `db_scripts`). Run `docker compose restart api`.                                                                                                                |
-| Upload says the file "has already been uploaded"                          | The same filename already exists for that business and course. Delete the old document first if you want to replace it.                                                                                                      |
-| "Vector dimension" error                                                  | The collection was created with a different embedding model. Clear the Knowledge Base and upload the PDFs again.                                                                                                             |
-| Slow answers                                                              | Normal on CPU. Only one answer is generated at a time, so avoid many questions at once.                                                                                                                                      |
-| Reranker slow or GPU out of memory                                        | Set `RERANKER_MODEL=BAAI/bge-reranker-base` (smaller) or `RERANKER_ENABLED=False` in `.env`, then run `docker compose up -d`.                                                                                        |
-| Is the reranker helping?                                                  | Run `docker compose exec api python db_scripts/compare_retrieval.py <business_id> <course_ids> "question"`. It prints the vector-only top 5 next to the reranked top 5. Each `[RERANK]` log line also shows both scores. |
+Every question ends with one `[QUERY TIMING]` line showing the total time, the outcome, and how long each step took:
+
+```text
+[QUERY TIMING] job_id=111 | outcome=answered | total=6.12s | embedding=0.05s | cache=0.02s | retrieval=0.07s | rerank=0.21s | llm=5.74s (90 tokens, 15.7 tok/s) | cache_write=0.03s
+```
+
+- **Outcomes:** `answered`, `cache_hit`, `not_found`, `cancelled`, `failed_llm`, `failed_knowledge_base`, `failed`.
+- **See only these lines:** `docker compose logs api | Select-String "QUERY TIMING"`.
+
+| Problem                                                                   | What to check                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WinError 4551 ... An Application Control policy has blocked this file` | Windows Smart App Control is blocking PyTorch. Run the app with Docker.                                                                                                                                                                           |
+| `failed to connect to the docker API`                                   | Docker Desktop isn't running yet. Open it and wait until `docker info` works.                                                                                                                                                                   |
+| `external volume "qdrant_storage" not found`                            | Run `docker volume create qdrant_storage`, or point `docker-compose.yml` at your existing volume's name.                                                                                                                                      |
+| `could not select device driver "nvidia"`                               | Update the NVIDIA driver and use Docker Desktop's WSL2 engine, or run on CPU (see above).                                                                                                                                                         |
+| `port is already allocated`                                             | Something else is using 8000 or 6333: an old `uvicorn` or the old `qdrant` container. Stop it.                                                                                                                                                |
+| Can't connect to Qdrant                                                   | `docker compose ps` shows `ck-qdrant` running. Outside Docker, check `QDRANT_HOST`/`QDRANT_PORT`.                                                                                                                                         |
+| LLM fails to load                                                         | `models/<LLM_MODEL_NAME>/` exists and has the model files, and there is enough free RAM/VRAM.                                                                                                                                                   |
+| Uploads fail with "Unable to fetch records."                              | The collection was deleted outside the API (dashboard or `db_scripts`). Run `docker compose restart api`.                                                                                                                                     |
+| Upload says the file "has already been uploaded"                          | The same filename already exists for that business and course. Delete the old document first if you want to replace it.                                                                                                                           |
+| "Vector dimension" error                                                  | The collection was created with a different embedding model. Clear the Knowledge Base and upload the PDFs again.                                                                                                                                  |
+| Slow answers                                                              | Normal on CPU. Only one answer is generated at a time, so avoid many questions at once.                                                                                                                                                           |
+| Reranker slow or GPU out of memory                                        | Set `RERANKER_MODEL=BAAI/bge-reranker-base` (smaller) or `RERANKER_ENABLED=False` in `.env`, then run `docker compose up -d`.                                                                                                             |
+| Is the reranker helping?                                                  | Run `docker compose exec api python db_scripts/compare_retrieval.py <business_id> <course_ids> "question"`. It prints the retrieval-only top 5 (hybrid or dense) next to the reranked top 5. Each `[RERANK]` log line also shows both scores. |
+| "is not a hybrid collection" error                                        | An old dense-only collection is using the new `kb_{business_id}_hybrid` name. Delete it and upload the PDFs again.                                                                                                                              |
+| `ck-api` stays `unhealthy` or `starting`                            | Open http://127.0.0.1:8000/ready. The JSON shows which model hasn't loaded or whether Qdrant is unreachable. Then check `docker compose logs --tail 100 api`.                                                                                   |
 
 ## Good to Know
 

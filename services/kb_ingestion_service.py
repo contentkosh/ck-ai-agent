@@ -9,8 +9,10 @@ from common.custom_exceptions import EmbeddingException, PDFProcessingException
 from common.embedding_client import get_embedding_model
 from common.file_utils import delete_saved_file, save_uploaded_file
 from common.logger import logger
+from common.sparse_embedding_client import get_sparse_model
 from configuration.config import CHUNK_OVERLAP, CHUNK_SIZE, EMBEDDING_BATCH_SIZE
 from configuration.constants import (
+    DENSE_VECTOR_NAME,
     DOCUMENT_PROCESSING_FAILED_LOG,
     DOCUMENT_PROCESSED_LOG,
     DOCUMENT_PROCESSING_STARTED_LOG,
@@ -30,6 +32,7 @@ from configuration.constants import (
     PAGE_READ_FAILED_LOG,
     PAGES_EXTRACTED_LOG,
     PDF_READ_FAILED_LOG,
+    SPARSE_VECTOR_NAME,
 )
 from configuration.error_constants import (
     EMBEDDING_GENERATION_FAILED_MESSAGE,
@@ -253,6 +256,13 @@ def process_embedding_batch(
             raise ValueError(
                 "Embedding count does not match the number of input chunks."
             )
+        # BM25 keyword vectors for hybrid search (stored even when hybrid search is
+        # switched off, so it can be switched back on without re-uploading).
+        sparse_embeddings = get_sparse_model().embed_documents(chunk_texts)
+        if len(sparse_embeddings) != len(chunk_batch):
+            raise ValueError(
+                "Sparse embedding count does not match the number of input chunks."
+            )
         logger.info(
             "Embedding batch generated successfully. File=%s | chunks=%d",
             filename,
@@ -266,7 +276,10 @@ def process_embedding_batch(
     points = [
         PointStruct(
             id=generate_uuid(),
-            vector=embedding.tolist(),
+            vector={
+                DENSE_VECTOR_NAME: embedding.tolist(),
+                SPARSE_VECTOR_NAME: sparse_embedding,
+            },
             payload=build_payload(
                 chunk=chunk,
                 filename=filename,
@@ -276,7 +289,9 @@ def process_embedding_batch(
                 course_ids=course_ids,
             ),
         )
-        for (chunk, page_number), embedding in zip(chunk_batch, embeddings)
+        for (chunk, page_number), embedding, sparse_embedding in zip(
+            chunk_batch, embeddings, sparse_embeddings
+        )
     ]
 
     logger.info(
