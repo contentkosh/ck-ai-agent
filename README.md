@@ -14,7 +14,7 @@ It is a RAG (Retrieval-Augmented Generation) app: PDFs are split into small chun
 | Embedding model | `BAAI/bge-base-en-v1.5` (Sentence Transformers, 768 dimensions)                                            |
 | Keyword search  | BM25 sparse vectors (`Qdrant/bm25` via fastembed), fused with the embeddings (hybrid search)               |
 | Reranker        | `BAAI/bge-reranker-v2-m3` (cross-encoder, can be turned off)                                               |
-| Answer model    | `LFM2-2.6B` (Hugging Face Transformers). Set by `LLM_MODEL_NAME`; any model folder in `models/` works. |
+| Answer model    | `LFM2-1.2B-RAG` (Hugging Face Transformers). Set by `LLM_MODEL_NAME`; any model folder in `models/` works. |
 | ML runtime      | PyTorch 2.8 (NVIDIA GPU via CUDA 12.8, or CPU)                                                               |
 | Runs in         | Docker Compose (API + Qdrant)                                                                                |
 
@@ -91,7 +91,7 @@ ck-ai-agent/
 ├── db_scripts/           # Manual scripts to inspect, create or delete collections
 ├── dto/                  # Request and response models
 ├── exceptions/           # Custom errors
-├── models/               # Local LLM folders, e.g. LFM2-2.6B (not in git)
+├── models/               # Local LLM folders, e.g. LFM2-1.2B-RAG (not in git)
 ├── repositories/         # Qdrant reads and writes (Knowledge Base and cache)
 ├── services/             # Business logic: ingestion, querying, cache, files, jobs
 ├── validators/           # Upload and query validation
@@ -212,10 +212,12 @@ To run without a GPU, delete the `deploy:` block under `api` in `docker-compose.
 **Answer model:** must be in a folder inside `models/`, and that folder's name must match `LLM_MODEL_NAME` in `.env`. For example:
 
 ```powershell
-python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='LiquidAI/LFM2-2.6B', local_dir='models/LFM2-2.6B')"
+python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='LiquidAI/LFM2-1.2B-RAG', local_dir='models/LFM2-1.2B-RAG')"
 ```
 
-Then set `LLM_MODEL_NAME=LFM2-2.6B` in `.env`. If no value is set, the code default is `LFM2-1.2B-RAG`.
+Then set `LLM_MODEL_NAME=LFM2-1.2B-RAG` in `.env` (this is also the code default). Use the Python command rather than `hf download`: Smart App Control blocks the `hf.exe` launcher.
+
+`LFM2-1.2B-RAG` (about 2.3 GB) is tuned for answering from documents and fits an 8 GB GPU together with the reranker. `LFM2-2.6B` (about 5.1 GB) also works (download it the same way and change `LLM_MODEL_NAME`), but on an 8 GB GPU it's much slower.
 
 If Hugging Face asks you to log in, run `hf auth login`. Never commit your token.
 
@@ -242,8 +244,8 @@ EMBEDDING_DIMENSION=768
 EMBEDDING_BATCH_SIZE=32
 
 # Answer model
-LLM_MODEL_NAME=LFM2-2.6B         # folder name inside models/
-LLM_MAX_NEW_TOKENS=1024
+LLM_MODEL_NAME=LFM2-1.2B-RAG     # folder name inside models/
+LLM_MAX_NEW_TOKENS=512
 LLM_REPETITION_PENALTY=1.05
 PRELOAD_MODELS=True              # load all models (embedding, BM25, reranker, LLM) at startup instead of on the first request
 
@@ -346,6 +348,8 @@ Each file is processed on its own. The response lists the successful files in `d
 ## Logs and Troubleshooting
 
 Logs are written to `logs/application.log`. In Docker you can also run `docker compose logs -f api`. Search for the request ID or `job_id` to follow one request.
+
+Log timestamps are in Indian time (IST). To use another timezone, add `TZ=...` to `.env` (for example `TZ=UTC`) and run `docker compose up -d`.
 
 Every question ends with one `[QUERY TIMING]` line showing the total time, the outcome, and how long each step took:
 

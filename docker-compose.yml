@@ -4,6 +4,8 @@ services:
     container_name: ck-qdrant
     ports:
       - "6333:6333"
+    environment:
+      TZ: ${TZ:-Asia/Kolkata}
     volumes:
       - qdrant_storage:/qdrant/storage
     restart: unless-stopped
@@ -22,6 +24,8 @@ services:
       API_RELOAD: "False"
       # Keep the BM25 model files in the hf_cache volume so they download only once.
       FASTEMBED_CACHE_PATH: /root/.cache/huggingface/fastembed
+      # Timezone for log timestamps (default IST). Override in .env, e.g. TZ=UTC.
+      TZ: ${TZ:-Asia/Kolkata}
     ports:
       - "8000:8000"
     volumes:

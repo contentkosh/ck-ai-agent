@@ -28,6 +28,7 @@
 - **Apply code changes:** run `docker compose restart api`. A rebuild is only needed when `requirements.txt` or the `Dockerfile` changes.
 
 ### Improvements
+- **Smaller, faster answer model:** the answer model is now `LFM2-1.2B-RAG` (about 2.3 GB) instead of `LFM2-2.6B` (about 5.1 GB). It is tuned for answering from documents. On an 8 GB GPU, the larger model plus the reranker ran out of GPU memory, which made both slow (about 22 s per answer). `LLM_MAX_NEW_TOKENS` is now 512, so long answers stop sooner. Download the new model into `models/LFM2-1.2B-RAG` (see README). `LFM2-2.6B` still works by changing `LLM_MODEL_NAME`.
 - **Bigger chunks:** the chunk size defaults change from 500 to 1000 characters and the overlap from 50 to 150, so definitions and explanations are no longer split across chunks.
 - **Faster `GET /llm/files`:** it fetches only `document_id` and `source` from Qdrant instead of every chunk's full text.
 - **Query jobs are removed once answered:** finished jobs no longer stay in memory for the life of the process.
@@ -39,6 +40,7 @@
 
 ### Bug Fixes
 - **LLM error logging:** when the LLM failed, its error message was replaced by Python's `--- Logging error ---` because the log text had no `%s` for the error. The real error is now logged.
+- **Log timestamps in UTC:** inside Docker the logs were 5 h 30 min behind local time, because the container had no timezone. The image now includes timezone data and Compose sets `TZ` (default `Asia/Kolkata`) for the API and Qdrant. It can be changed in `.env`.
 
 ### Removed
 - **Unused constants:** `DEFAULT_CHUNK_SIZE` and `DEFAULT_CHUNK_OVERLAP`.
