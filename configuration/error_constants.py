@@ -73,6 +73,8 @@ EMPTY_QUERY_ERROR = "Query cannot be empty."
 QUERY_LENGTH_ERROR = "Query cannot exceed {} characters."
 ANSWER_NOT_FOUND_MESSAGE = "Answer not found in the Knowledge Base."
 CHAT_SERVICE_ERROR_MESSAGE = "Unable to process user query."
+BUSINESS_NOT_FOUND_ERROR = "Business '{}' does not exist. Upload documents for it first."
+COURSE_NOT_FOUND_ERROR = "Course ID(s) {} do not exist in business '{}'."
 
 # ==========================================================
 # FILE VALIDATION ERRORS

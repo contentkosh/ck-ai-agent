@@ -13,7 +13,7 @@ from configuration.constants import (
     METADATA_DOCUMENT_IDS,
 )
 from configuration.error_constants import DATABASE_CACHE_CLEAR_ERROR_MESSAGE, DATABASE_CACHE_DELETE_ERROR_MESSAGE
-from database.collection_setup import create_collection_if_missing, forget_collection
+from database.collection_setup import collection_is_ready, create_collection_if_missing, forget_collection
 from database.qdrant_client_manager import client
 from qdrant_client.models import FieldCondition, Filter, MatchAny, MatchValue, PointStruct
 
@@ -26,6 +26,7 @@ CACHE_INDEX_FIELDS = (
 
 
 def ensure_cache_collection(business_id: str) -> str:
+    """Create the business's cache collection if missing. Only for writes (saving an answer)."""
     collection_name = get_cache_collection_name(business_id)
     logger.info("Ensuring cache collection exists: %s", collection_name)
     create_collection_if_missing(collection_name, CACHE_INDEX_FIELDS)
@@ -33,8 +34,22 @@ def ensure_cache_collection(business_id: str) -> str:
     return collection_name
 
 
+def _existing_cache_collection(business_id: str) -> str | None:
+    """The cache collection name if it exists, else None. Never creates it."""
+    collection_name = get_cache_collection_name(business_id)
+
+    if collection_is_ready(collection_name, CACHE_INDEX_FIELDS):
+        return collection_name
+
+    logger.info("Cache collection does not exist yet: %s", collection_name)
+    return None
+
+
 def search_cache(*, query_embedding: list[float], business_id: str, course_ids: list[str], limit: int = CACHE_TOP_K):
-    collection_name = ensure_cache_collection(business_id)
+    collection_name = _existing_cache_collection(business_id)
+
+    if collection_name is None:
+        return []
 
     try:
         logger.info("Cache Qdrant search started. Collection=%s | courses=%s | limit=%d", collection_name, course_ids, limit)
@@ -88,7 +103,10 @@ def save_cache(*, question: str, embedding: list[float], context: str, answer: s
 
 
 def delete_cache_for_document(*, business_id: str, course_ids: list[str], document_id: str) -> bool:
-    collection_name = ensure_cache_collection(business_id)
+    collection_name = _existing_cache_collection(business_id)
+
+    if collection_name is None:
+        return False
 
     try:
         logger.info("Cache deletion started. Collection=%s | document_id=%s | courses=%s", collection_name, document_id, course_ids)
@@ -113,7 +131,10 @@ def delete_cache_for_document(*, business_id: str, course_ids: list[str], docume
 
 
 def delete_cache_for_courses(*, business_id: str, course_ids: list[str]) -> bool:
-    collection_name = ensure_cache_collection(business_id)
+    collection_name = _existing_cache_collection(business_id)
+
+    if collection_name is None:
+        return False
 
     try:
         logger.info("Course cache deletion started. Collection=%s | courses=%s", collection_name, course_ids)

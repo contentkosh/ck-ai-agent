@@ -23,6 +23,8 @@ class ErrorCode(str, Enum):
     INVALID_REQUEST = "INVALID_REQUEST"
     EMPTY_QUERY = "EMPTY_QUERY"
     INVALID_QUERY = "INVALID_QUERY"
+    BUSINESS_NOT_FOUND = "BUSINESS_NOT_FOUND"
+    COURSE_NOT_FOUND = "COURSE_NOT_FOUND"
 
     # ==========================================
     # Embedding Errors (EMB)

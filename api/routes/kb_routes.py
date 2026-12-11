@@ -14,7 +14,7 @@ from configuration.context import RequestContext
 from dto.request_dto import QueryRequest
 from dto.response_dto import QueryJobResponse, QueryResponse
 from services.query_job_manager import query_job_manager
-from validators.query_validator import validate_query
+from validators.query_validator import validate_query, validate_query_scope
 
 router = APIRouter()
 
@@ -31,6 +31,8 @@ def query_knowledge_base(
         logger.info("[%s] Knowledge Base query started. Business ID=%s | Course IDs=%s", context.request_id, request.business_id, request.course_ids)
         validation_start = time.perf_counter()
         validate_query(request.query)
+        # Unknown business or course -> clear 404 instead of "Answer not found".
+        validate_query_scope(request.business_id, request.course_ids)
         logger.info("[%s] Query validation completed. Duration=%.4f seconds", context.request_id, time.perf_counter() - validation_start)
         try:
             job_id = query_job_manager.create_job(

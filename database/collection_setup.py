@@ -83,6 +83,40 @@ def create_collection_if_missing(
         _verified_collections.add(collection_name)
 
 
+def collection_is_ready(
+    collection_name: str,
+    index_fields: tuple[str, ...] = (),
+    hybrid: bool = False,
+) -> bool:
+    """Return True if the collection exists (validated and indexed), False if it doesn't.
+
+    Unlike create_collection_if_missing, this never creates the collection. Used by
+    reads and deletes, so listing files or asking a question for a business with no
+    uploads doesn't leave an empty collection behind.
+    """
+    if collection_name in _verified_collections:
+        return True
+
+    with _verify_lock:
+        if collection_name in _verified_collections:
+            return True
+
+        try:
+            exists = client.collection_exists(collection_name=collection_name)
+        except Exception as exception:
+            logger.exception("%s: %s", COLLECTION_SETUP_FAILED_LOG, collection_name)
+            raise ContentKoshException(QDRANT_CONNECTION_ERROR_MESSAGE) from exception
+
+        if not exists:
+            logger.info("Qdrant collection does not exist yet: %s", collection_name)
+            return False
+
+        _create_or_validate_collection(collection_name, hybrid)
+        _ensure_payload_indexes(collection_name, index_fields)
+        _verified_collections.add(collection_name)
+        return True
+
+
 def _create_collection(collection_name: str, hybrid: bool) -> None:
     dense_params = VectorParams(size=EMBEDDING_DIMENSION, distance=Distance.COSINE)
 

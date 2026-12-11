@@ -42,6 +42,14 @@ Rules:
 Answer not found in the Knowledge Base.
 - Be concise, accurate, and professional.
 - Return only the answer, without explanations about the context.
+- Write formulas and numbers as plain text. Never use LaTeX (no \\frac, \\text, \\( \\), \\[ \\], $).
+  Examples: v = d / t, θ = 30°, √3, 2 × 3.14 × 3400, x² + y².
+- For a numerical question, use this layout:
+  Given: each value with its unit
+  Formula: the formula used
+  Substitution: the values put into the formula
+  Final answer: the value with its unit
+- Use only values from the question or the context. Never invent missing values.
 
 Context:
 {context}

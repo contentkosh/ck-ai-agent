@@ -4,7 +4,11 @@ import numpy as np
 import torch
 from sentence_transformers import SentenceTransformer
 
-from configuration.config import EMBEDDING_MODEL, EMBEDDING_DIMENSION
+from configuration.config import (
+    EMBEDDING_DIMENSION,
+    EMBEDDING_MAX_SEQ_LENGTH,
+    EMBEDDING_MODEL,
+)
 from common.logger import logger
 
 _embedding_model = None
@@ -20,17 +24,25 @@ class LocalEmbeddingClient:
             self.device,
         )
         try:
-            self.model = SentenceTransformer(EMBEDDING_MODEL, device=self.device)
+            # Half precision on GPU: half the memory, same results in practice.
+            model_kwargs = {"torch_dtype": torch.float16} if self.device == "cuda" else {}
+            self.model = SentenceTransformer(
+                EMBEDDING_MODEL,
+                device=self.device,
+                model_kwargs=model_kwargs,
+            )
+            self.model.max_seq_length = EMBEDDING_MAX_SEQ_LENGTH
             self.dimension = self.model.get_sentence_embedding_dimension()
             if self.dimension != EMBEDDING_DIMENSION:
                 raise ValueError(
                     f"Expected {EMBEDDING_DIMENSION}-dimensional embeddings, got {self.dimension}."
                 )
             logger.info(
-                "Local embedding model initialized successfully. Model=%s | Device=%s | Dimensions=%d",
+                "Local embedding model initialized successfully. Model=%s | Device=%s | Dimensions=%d | Max tokens=%d",
                 EMBEDDING_MODEL,
                 self.device,
                 self.dimension,
+                self.model.max_seq_length,
             )
         except Exception:
             logger.exception(

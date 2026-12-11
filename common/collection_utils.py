@@ -1,9 +1,5 @@
 import re
 
-from configuration.config import (
-    KB_COLLECTION_PREFIX,
-    CACHE_COLLECTION_PREFIX,
-)
 from configuration.constants import BUSINESS_ID_NORMALIZATION_PATTERN
 
 
@@ -34,18 +30,19 @@ def build_course_key(course_ids: list[str]) -> str:
 
 def get_kb_collection_name(business_id: str) -> str:
     """
-    Return the versioned Knowledge Base collection name.
+    Return the Knowledge Base collection name: the normalized business ID itself,
+    for example "1" or "mukund".
 
-    "_hybrid" collections hold a dense BGE vector and a BM25 sparse vector per chunk.
-    (The older "_bge" collections held only the dense vector and are no longer used.)
+    Each chunk has a dense bge-m3 vector (1024) and a BM25 sparse vector. If the
+    embedding model changes, collection_setup rejects the old collection because
+    the vector size no longer matches.
     """
-    normalized_business_id = normalize_id(business_id)
-    return f"{KB_COLLECTION_PREFIX}{normalized_business_id}_hybrid"
+    return normalize_id(business_id)
 
 
 def get_cache_collection_name(business_id: str) -> str:
     """
-    Return the versioned semantic cache collection name.
+    Return the semantic cache collection name: "{business_id}_cache",
+    for example "1_cache".
     """
-    normalized_business_id = normalize_id(business_id)
-    return f"{CACHE_COLLECTION_PREFIX}{normalized_business_id}_bge"
+    return f"{normalize_id(business_id)}_cache"

@@ -6,9 +6,11 @@ from common.embedding_client import get_embedding_model
 from common.llm_client import get_llm
 from common.logger import logger
 from common.reranker_client import get_reranker
+from common.text_formatting import latex_to_plain_text
 from configuration.config import (
     EMBEDDING_QUERY_INSTRUCTION,
     HYBRID_SEARCH_ENABLED,
+    LLM_MAX_NEW_TOKENS,
     RERANK_CANDIDATES,
     RERANK_RETRIEVAL_THRESHOLD,
     RERANK_SCORE_THRESHOLD,
@@ -209,7 +211,8 @@ def ask_question(
             logger.info("Cache lookup completed. job_id=%s duration=%.4fs", job_id, cache_duration)
             outcome = "cache_hit"
             return QueryResponse(
-                answer=cached.answer,
+                # Older cached answers may still contain LaTeX.
+                answer=latex_to_plain_text(cached.answer),
                 document_id=cached.document_id,
                 source=cached.source,
                 page=cached.page,
@@ -302,7 +305,8 @@ def ask_question(
         llm_tokens = getattr(llmResponse, "generated_tokens", None)
         logger.info(LLM_GENERATION_COMPLETED_LOG, job_id)
         logger.info("Knowledge Base LLM generation completed. job_id=%s Response characters=%d | duration=%.4fs", job_id, len(llmResponse.content), timings["llm"])
-        answer = llmResponse.content.strip()
+        # The API returns plain text, so turn any LaTeX maths into readable text.
+        answer = latex_to_plain_text(llmResponse.content.strip())
 
         if ANSWER_NOT_FOUND_MESSAGE.lower() in answer.lower():
             logger.info("[%s] LLM returned the configured no-answer response.", job_id)
@@ -310,6 +314,18 @@ def ask_question(
             return QueryResponse(answer=ANSWER_NOT_FOUND_MESSAGE)
 
         logger.info("[%s] Answer generated successfully. Characters=%d", job_id, len(answer))
+
+        # An answer that used every allowed token was probably cut off mid-sentence.
+        # Return it, but don't cache it, so the same question gets a fresh try next time.
+        if llm_tokens is not None and llm_tokens >= LLM_MAX_NEW_TOKENS:
+            logger.warning(
+                "[%s] Answer hit the token limit (%d) and may be cut off. Not caching it. "
+                "Raise LLM_MAX_NEW_TOKENS if this happens often.",
+                job_id,
+                LLM_MAX_NEW_TOKENS,
+            )
+            outcome = "answered_truncated"
+            return QueryResponse.from_payload(answer=answer, payload=documentPayload)
 
         _raise_if_cancelled(cancel_event, job_id, "cache write")
         cache_start = time.perf_counter()

@@ -46,7 +46,11 @@ from configuration.error_constants import (
     DATABASE_INSERT_ERROR_MESSAGE,
     DATABASE_SEARCH_ERROR_MESSAGE,
 )
-from database.collection_setup import create_collection_if_missing, forget_collection
+from database.collection_setup import (
+    collection_is_ready,
+    create_collection_if_missing,
+    forget_collection,
+)
 from database.qdrant_client_manager import client
 from dto.file_response_dto import UploadedDocumentDto
 from exceptions.contentkosh_exception import ContentKoshException
@@ -92,16 +96,78 @@ def _scrollRecords(
     return allRecords
 
 
+KB_INDEX_FIELDS = (METADATA_COURSE_ID, METADATA_DOCUMENT_ID, METADATA_SOURCE)
+
+
 def ensureCollection(businessId: str) -> str:
+    """Create the business's collection if missing. Only for writes (saving chunks)."""
     collectionName = get_kb_collection_name(businessId)
     logger.info("Ensuring Knowledge Base collection exists: %s", collectionName)
-    create_collection_if_missing(
-        collectionName,
-        (METADATA_COURSE_ID, METADATA_DOCUMENT_ID, METADATA_SOURCE),
-        hybrid=True,
-    )
+    create_collection_if_missing(collectionName, KB_INDEX_FIELDS, hybrid=True)
     logger.info("Knowledge Base collection ready: %s", collectionName)
     return collectionName
+
+
+def _existingCollection(businessId: str) -> str | None:
+    """The business's collection name if it exists, else None. Never creates it,
+    so reads and deletes for a business with no uploads leave Qdrant untouched."""
+    collectionName = get_kb_collection_name(businessId)
+
+    if collection_is_ready(collectionName, KB_INDEX_FIELDS, hybrid=True):
+        return collectionName
+
+    logger.info("Knowledge Base collection does not exist yet: %s", collectionName)
+    return None
+
+
+def businessExists(businessId: str) -> bool:
+    """True if the business has a Knowledge Base collection (something was uploaded)."""
+    return _existingCollection(businessId) is not None
+
+
+def findMissingCourseIds(businessId: str, courseIds: list[str]) -> list[str]:
+    """Course IDs with no chunk in the business's collection (exact, case-sensitive match).
+    Every course ID counts as missing if the collection doesn't exist."""
+    collectionName = _existingCollection(businessId)
+
+    if collectionName is None:
+        return list(courseIds)
+
+    try:
+        missing = []
+
+        for courseId in courseIds:
+            existing, _ = client.scroll(
+                collection_name=collectionName,
+                scroll_filter=Filter(
+                    must=[FieldCondition(key=METADATA_COURSE_ID, match=MatchValue(value=courseId))]
+                ),
+                limit=1,
+                with_payload=False,
+            )
+
+            if not existing:
+                missing.append(courseId)
+
+        logger.info(
+            "Course ID check completed. Collection=%s | courses=%s | missing=%s",
+            collectionName,
+            courseIds,
+            missing,
+        )
+        return missing
+
+    except Exception as ex:
+        logger.exception("Course ID check failed. Collection=%s | error=%s", collectionName, ex)
+
+        if isQdrantConnectionError(ex):
+            raise ContentKoshException(
+                DATABASE_FETCH_ERROR_MESSAGE, cause=QdrantConnectionException()
+            ) from ex
+
+        raise ContentKoshException(
+            DATABASE_FETCH_ERROR_MESSAGE, cause=QdrantFetchException()
+        ) from ex
 
 
 def buildUploadedDocument(payload: dict) -> UploadedDocumentDto:
@@ -169,7 +235,10 @@ def searchChunks(
 
     Dense only: a plain cosine search, scores are cosine similarities.
     """
-    collectionName = ensureCollection(businessId)
+    collectionName = _existingCollection(businessId)
+
+    if collectionName is None:
+        return []
 
     try:
         logger.info(
@@ -240,7 +309,10 @@ def getUploadedFiles(
     businessId: str,
     courseIds: list[str],
 ) -> list[UploadedDocumentDto]:
-    collectionName = ensureCollection(businessId)
+    collectionName = _existingCollection(businessId)
+
+    if collectionName is None:
+        return []
 
     try:
         logger.info(
@@ -288,7 +360,10 @@ def documentExistsForCourses(
 ) -> bool:
     """Return True if a document with this exact filename already exists
     in the business collection for any of the given course IDs."""
-    collectionName = ensureCollection(businessId)
+    collectionName = _existingCollection(businessId)
+
+    if collectionName is None:
+        return False
 
     try:
         logger.info(
@@ -335,7 +410,10 @@ def documentExistsForCourses(
 
 
 def getCourseIdsForDocument(*, documentId: str, businessId: str) -> list[str] | None:
-    collectionName = ensureCollection(businessId)
+    collectionName = _existingCollection(businessId)
+
+    if collectionName is None:
+        return None
 
     try:
         logger.info(
@@ -396,7 +474,10 @@ def getCourseIdsForDocument(*, documentId: str, businessId: str) -> list[str] | 
 
 
 def deleteDocument(documentId: str, businessId: str) -> bool:
-    collectionName = ensureCollection(businessId)
+    collectionName = _existingCollection(businessId)
+
+    if collectionName is None:
+        return False
 
     try:
         logger.info(

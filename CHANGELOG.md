@@ -27,8 +27,21 @@
 - **Code mount:** new `docker-compose.override.yml`, which Compose loads automatically, mounts the code folders into the API container read-only.
 - **Apply code changes:** run `docker compose restart api`. A rebuild is only needed when `requirements.txt` or the `Dockerfile` changes.
 
+#### Question Validation: Business and Course IDs
+- **Problem:** a question for a business with no uploads, or for a course ID with no documents in that business (including a different case, e.g. `Physics` vs `physics`), ran the whole search and returned `Answer not found in the Knowledge Base.`, which hid the real mistake.
+- **Fix:** `POST /llm/kb/query` checks both before the query job starts (`validate_query_scope` in `validators/query_validator.py`) and returns `404`:
+  - `BUSINESS_NOT_FOUND`: the business has no Knowledge Base.
+  - `COURSE_NOT_FOUND`: lists every course ID with no documents in the business.
+- **Details:** each course check is a `limit=1` lookup on the `course_id` index, a few ms. The checks never create collections.
+
+#### Questions in Another Language (Multilingual Embeddings)
+- **Problem:** with a Hindi PDF, Hindi questions worked but English or Hinglish questions returned "not found". The embedding model `bge-base-en-v1.5` is English-only, and BM25 needs shared words, so the search never found the Hindi chunks. The reranker is multilingual but only re-scores what the search returns.
+- **Fix:** the embedding model is now `BAAI/bge-m3` (1024 dimensions, multilingual). An English or Hinglish question now finds Hindi text with the same meaning, and the reranker picks the best of it.
+- **Details:** bge-m3 runs in fp16 on GPU (about 1.1 GB) with inputs capped at 512 tokens (`EMBEDDING_MAX_SEQ_LENGTH`). It needs no query instruction, so `EMBEDDING_QUERY_INSTRUCTION` is now empty by default.
+
 ### Improvements
 - **Smaller, faster answer model:** the answer model is now `LFM2-1.2B-RAG` (about 2.3 GB) instead of `LFM2-2.6B` (about 5.1 GB). It is tuned for answering from documents. On an 8 GB GPU, the larger model plus the reranker ran out of GPU memory, which made both slow (about 22 s per answer). `LLM_MAX_NEW_TOKENS` is now 512, so long answers stop sooner. Download the new model into `models/LFM2-1.2B-RAG` (see README). `LFM2-2.6B` still works by changing `LLM_MODEL_NAME`.
+- **Readable maths in answers:** answers to numerical questions came back in LaTeX (`\( h = 3400 \)`, `\frac{2\pi r}{T}`, `\text{m/s}`), which the API shows as raw text. The prompt now asks for plain-text formulas and a Given / Formula / Substitution / Final answer layout for numericals. Any LaTeX the model still writes is converted to plain text (`(2π × 3400)/25 m/s`, `θ = 30°`, `√3`) by `common/text_formatting.py`, for new and cached answers alike.
 - **Bigger chunks:** the chunk size defaults change from 500 to 1000 characters and the overlap from 50 to 150, so definitions and explanations are no longer split across chunks.
 - **Faster `GET /llm/files`:** it fetches only `document_id` and `source` from Qdrant instead of every chunk's full text.
 - **Query jobs are removed once answered:** finished jobs no longer stay in memory for the life of the process.
@@ -41,13 +54,16 @@
 ### Bug Fixes
 - **LLM error logging:** when the LLM failed, its error message was replaced by Python's `--- Logging error ---` because the log text had no `%s` for the error. The real error is now logged.
 - **Log timestamps in UTC:** inside Docker the logs were 5 h 30 min behind local time, because the container had no timezone. The image now includes timezone data and Compose sets `TZ` (default `Asia/Kolkata`) for the API and Qdrant. It can be changed in `.env`.
+- **Cut-off answers were cached:** an answer that used all `LLM_MAX_NEW_TOKENS` tokens ends mid-sentence, but it was still saved to the cache and returned for every similar question. It is now returned once with a warning in the log and not cached.
+- **Empty collections created by reads:** listing files (`GET /llm/files`), asking a question or deleting a file for a business with no uploads created an empty `{business_id}` and/or `{business_id}_cache` collection in Qdrant. Reads and deletes now only check whether the collection exists (`collection_is_ready` in `database/collection_setup.py`). Collections are created only on the first upload (Knowledge Base) or the first answered question (cache).
 
 ### Removed
 - **Unused constants:** `DEFAULT_CHUNK_SIZE` and `DEFAULT_CHUNK_OVERLAP`.
 - **Cloudflare tunnel docs:** all Cloudflare content is removed from the README. The tunnel is not part of the documented setup.
 
 ### Breaking Changes
-- **New collection names:** Knowledge Base collections are now `kb_{business_id}_hybrid`, with named `dense` and `bm25` vectors. The old `kb_{business_id}_bge` collections are no longer read. **Upload all PDFs again**, then delete the old collections. Cache collections are unchanged.
+- **New collection names:** a Knowledge Base collection is now named after the business itself, `{business_id}` (for example `1`), with a bge-m3 `dense` vector plus `bm25` per chunk. Its cache is `{business_id}_cache` (for example `1_cache`). The `KB_COLLECTION_PREFIX` and `CACHE_COLLECTION_PREFIX` settings are removed. The older `kb_{business_id}_bge`, `kb_{business_id}_hybrid` and `cache_{business_id}_bge` collections are no longer read. **Upload all PDFs again**, then delete the old collections. Cached answers start empty.
+- **New embedding model:** `BAAI/bge-m3` downloads once (about 2.3 GB) on the first start. Set `EMBEDDING_MODEL`, `EMBEDDING_DIMENSION=1024` and an empty `EMBEDDING_QUERY_INSTRUCTION` in `.env`, or remove those lines to use the defaults.
 - **Job IDs:** after a question is answered its `job_id` is forgotten. `POST /query/{job_id}/stop` then returns 404, and the same `job_id` can be used again.
 - **Bigger chunks:** existing documents keep their old 500-character chunks until they are uploaded again.
 - **New dependency:** `fastembed==0.9.1`. Rebuild the image once with `docker compose build`, then run `docker compose up -d`.

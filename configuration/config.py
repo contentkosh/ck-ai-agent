@@ -18,8 +18,6 @@ API_RELOAD = os.getenv("API_RELOAD", "True").lower() == "true"
 
 QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
-KB_COLLECTION_PREFIX = os.getenv("KB_COLLECTION_PREFIX", "kb_")
-CACHE_COLLECTION_PREFIX = os.getenv("CACHE_COLLECTION_PREFIX", "cache_")
 SCROLL_LIMIT = int(os.getenv("SCROLL_LIMIT", 5000))
 
 # ==========================================================
@@ -33,14 +31,17 @@ SEARCH_SCORE_THRESHOLD = float(os.getenv("SEARCH_SCORE_THRESHOLD", 0.50))
 # EMBEDDINGS
 # ==========================================================
 
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-base-en-v1.5")
-EMBEDDING_DIMENSION = int(os.getenv("EMBEDDING_DIMENSION", 768))
+# bge-m3 is multilingual: an English or Hinglish question can find Hindi text.
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
+EMBEDDING_DIMENSION = int(os.getenv("EMBEDDING_DIMENSION", 1024))
 EMBEDDING_BATCH_SIZE = int(os.getenv("EMBEDDING_BATCH_SIZE", 32))
-# BGE models expect this instruction on queries only (not on document chunks).
-EMBEDDING_QUERY_INSTRUCTION = os.getenv(
-    "EMBEDDING_QUERY_INSTRUCTION",
-    "Represent this sentence for searching relevant passages: ",
-)
+# Longest input in tokens. Chunks are about 1,000 characters, so 512 is plenty
+# (bge-m3's own limit of 8,192 would only waste GPU memory).
+EMBEDDING_MAX_SEQ_LENGTH = int(os.getenv("EMBEDDING_MAX_SEQ_LENGTH", 512))
+# Text put in front of questions only (not document chunks). bge-m3 needs none.
+# For the older English BGE models use:
+# "Represent this sentence for searching relevant passages: "
+EMBEDDING_QUERY_INSTRUCTION = os.getenv("EMBEDDING_QUERY_INSTRUCTION", "")
 
 # ==========================================================
 # HYBRID SEARCH
@@ -62,7 +63,7 @@ RERANK_CANDIDATES = int(os.getenv("RERANK_CANDIDATES", 25))
 # Looser vector cut-off used for the candidate set when the reranker is on.
 RERANK_RETRIEVAL_THRESHOLD = float(os.getenv("RERANK_RETRIEVAL_THRESHOLD", 0.30))
 # Drop reranked chunks scoring below this (0-1). 0 keeps all of them.
-RERANK_SCORE_THRESHOLD = float(os.getenv("RERANK_SCORE_THRESHOLD", 0.0))
+RERANK_SCORE_THRESHOLD = float(os.getenv("RERANK_SCORE_THRESHOLD", 0.07))
 
 # ==========================================================
 # QUERY VALIDATION
@@ -106,5 +107,5 @@ LOG_BACKUP_COUNT = int(os.getenv("LOG_BACKUP_COUNT", 5))
 # ==========================================================
 
 CACHE_ENABLED = os.getenv("CACHE_ENABLED", "True").lower() == "true"
-CACHE_SIMILARITY_THRESHOLD = float(os.getenv("CACHE_SIMILARITY_THRESHOLD", 0.85))
+CACHE_SIMILARITY_THRESHOLD = float(os.getenv("CACHE_SIMILARITY_THRESHOLD", 0.90))
 CACHE_TOP_K = int(os.getenv("CACHE_TOP_K", 1))

@@ -11,7 +11,7 @@ It is a RAG (Retrieval-Augmented Generation) app: PDFs are split into small chun
 | API             | Python 3.12, FastAPI, Uvicorn                                                                                |
 | Vector database | Qdrant 1.18                                                                                                  |
 | PDF reading     | pypdf                                                                                                        |
-| Embedding model | `BAAI/bge-base-en-v1.5` (Sentence Transformers, 768 dimensions)                                            |
+| Embedding model | `BAAI/bge-m3` (Sentence Transformers, 1024 dimensions, multilingual incl. Hindi)                            |
 | Keyword search  | BM25 sparse vectors (`Qdrant/bm25` via fastembed), fused with the embeddings (hybrid search)               |
 | Reranker        | `BAAI/bge-reranker-v2-m3` (cross-encoder, can be turned off)                                               |
 | Answer model    | `LFM2-1.2B-RAG` (Hugging Face Transformers). Set by `LLM_MODEL_NAME`; any model folder in `models/` works. |
@@ -39,7 +39,8 @@ Question -> Create embedding -> Check cache --(hit)--> Return cached answer
                dense (meaning) + BM25 (exact words), fused with RRF -> top 25 candidates
                                     -> Reranker picks the best 5
                                     -> Local LLM writes answer
-                                    -> Save to cache -> Return answer
+                                    -> Any LaTeX maths turned into plain text (e.g. \frac{a}{b} -> a/b)
+                                    -> Save to cache (skipped if the answer was cut off at LLM_MAX_NEW_TOKENS) -> Return answer
 ```
 
 ### Why hybrid search?
@@ -52,6 +53,15 @@ Hybrid search runs both and merges the two ranked lists with **Reciprocal Rank F
 - **Scores:** fused scores are RRF scores (around 0.01–1), not cosine similarities.
 - **Turning it off:** set `HYBRID_SEARCH_ENABLED=False` to go back to dense-only search. No re-upload is needed, because BM25 vectors are always stored.
 
+### Why a multilingual embedding model?
+
+PDFs and questions can be in different languages, for example a Hindi PDF and a question in English or Hinglish ("map toul ke bare me samjhao").
+
+- `bge-m3` places text with the same **meaning** close together whatever the language, so an English question finds the Hindi chunks about the same topic.
+- BM25 can't help here, because the question and the PDF share no words.
+- The reranker (`bge-reranker-v2-m3`) is multilingual too, but it only re-scores the 25 candidates the search found. That's why the search step itself has to understand both languages.
+- Hinglish (Hindi typed in English letters) is the hardest case for any model. It works much better than with an English-only model, but test your own questions.
+
 ### Why a reranker?
 
 The embedding model is fast but rough. It turns each chunk into one vector, so similar-looking chunks often get almost the same score.
@@ -63,9 +73,12 @@ To see the difference on your own PDFs, run `db_scripts/compare_retrieval.py` (s
 ### How data is organised
 
 - **Each business has its own Qdrant collections:**
-  - Knowledge Base: `kb_{business_id}_hybrid`, for example `kb_mukund_hybrid`. Each chunk has a `dense` vector and a `bm25` sparse vector.
-  - Cache: `cache_{business_id}_bge`
-  - Older `kb_{business_id}_bge` collections (dense only) are no longer used. Upload those PDFs again and delete the old collections.
+  - Knowledge Base: `{business_id}`, for example `1` or `mukund`. Each chunk has a `dense` bge-m3 vector and a `bm25` sparse vector.
+  - Cache: `{business_id}_cache`, for example `1_cache`.
+  - The business ID is lower-cased, and characters other than letters, digits and `_` become `_`.
+  - Collections are created only when something is written: the Knowledge Base on the first upload, the cache on the first answered question. Listing files, asking or deleting for a business with no uploads doesn't create anything.
+  - If you delete a collection in the Qdrant dashboard, run `docker compose restart api` afterwards. The API remembers which collections it has already checked.
+  - Older collections (`kb_{business_id}_hybrid`, `kb_{business_id}_bge`, `cache_{business_id}_bge`) were made with the previous English-only model and are no longer used. Upload those PDFs again and delete the old collections.
 - **Course IDs are tags stored on each chunk**, not separate collections.
   - One upload can tag its PDFs with several course IDs.
   - A question can search several course IDs. A chunk matches if it has **any** of them.
@@ -207,7 +220,7 @@ To run without a GPU, delete the `deploy:` block under `api` in `docker-compose.
 
 ## Download the models
 
-**Embedding model and reranker:** downloaded automatically the first time the API starts (about 0.4 GB + 2.3 GB). In Docker they're stored in the `hf_cache` volume.
+**Embedding model and reranker:** downloaded automatically the first time the API starts (about 2.3 GB each). In Docker they're stored in the `hf_cache` volume.
 
 **Answer model:** must be in a folder inside `models/`, and that folder's name must match `LLM_MODEL_NAME` in `.env`. For example:
 
@@ -234,13 +247,13 @@ API_RELOAD=True
 # Qdrant (Docker overrides QDRANT_HOST to "qdrant")
 QDRANT_HOST=localhost
 QDRANT_PORT=6333
-KB_COLLECTION_PREFIX=kb_
-CACHE_COLLECTION_PREFIX=cache_
 SCROLL_LIMIT=5000
 
 # Embeddings
-EMBEDDING_MODEL=BAAI/bge-base-en-v1.5
-EMBEDDING_DIMENSION=768
+EMBEDDING_MODEL=BAAI/bge-m3
+EMBEDDING_DIMENSION=1024
+EMBEDDING_QUERY_INSTRUCTION=     # empty for bge-m3
+EMBEDDING_MAX_SEQ_LENGTH=512
 EMBEDDING_BATCH_SIZE=32
 
 # Answer model
@@ -344,6 +357,27 @@ Each file is processed on its own. The response lists the successful files in `d
 - **Jobs are forgotten after the answer is returned:** calling `/stop` after that returns `404`.
 - **Waits for the answer:** the request stays open until the answer is ready. To cancel it, call `POST /query/{job_id}/stop` from another request.
 - **No answer:** if the PDFs don't contain the answer, the reply is `Answer not found in the Knowledge Base.`
+- **Unknown business or course:** checked before the question runs, and returns `404`:
+
+  | Case | `error.code` | `error.message` |
+  |---|---|---|
+  | Nothing was ever uploaded for the business | `BUSINESS_NOT_FOUND` | `Business 'nobody' does not exist. Upload documents for it first.` |
+  | A course ID has no documents in the business | `COURSE_NOT_FOUND` | `Course ID(s) 'chemistry' do not exist in business 'Mukund'.` |
+
+  - Course IDs must match the upload exactly, including case: `Physics` ≠ `physics`.
+  - If several course IDs are sent, any missing one is an error, and the message lists all of them.
+
+  ```json
+  {
+    "success": false,
+    "status": 404,
+    "status_text": "Not Found",
+    "error": {
+      "code": "COURSE_NOT_FOUND",
+      "message": "Course ID(s) 'chemistry' do not exist in business 'Mukund'."
+    }
+  }
+  ```
 
 ## Logs and Troubleshooting
 
@@ -375,7 +409,7 @@ Every question ends with one `[QUERY TIMING]` line showing the total time, the o
 | Slow answers                                                              | Normal on CPU. Only one answer is generated at a time, so avoid many questions at once.                                                                                                                                                           |
 | Reranker slow or GPU out of memory                                        | Set `RERANKER_MODEL=BAAI/bge-reranker-base` (smaller) or `RERANKER_ENABLED=False` in `.env`, then run `docker compose up -d`.                                                                                                             |
 | Is the reranker helping?                                                  | Run `docker compose exec api python db_scripts/compare_retrieval.py <business_id> <course_ids> "question"`. It prints the retrieval-only top 5 (hybrid or dense) next to the reranked top 5. Each `[RERANK]` log line also shows both scores. |
-| "is not a hybrid collection" error                                        | An old dense-only collection is using the new `kb_{business_id}_hybrid` name. Delete it and upload the PDFs again.                                                                                                                              |
+| "is not a hybrid collection" or "vector size" error                       | A collection named `{business_id}` was made with an older layout or embedding model. Delete it and upload the PDFs again.                                                                                                                             |
 | `ck-api` stays `unhealthy` or `starting`                            | Open http://127.0.0.1:8000/ready. The JSON shows which model hasn't loaded or whether Qdrant is unreachable. Then check `docker compose logs --tail 100 api`.                                                                                   |
 
 ## Good to Know
